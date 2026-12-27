@@ -2107,41 +2107,49 @@
     });
     nextId = Math.max(+d.nextId || 1, items.reduce(function (m, it) { return Math.max(m, it.id + 1); }, 1));
   }
-  var dbRef = null, dbOk = false, dbBusy = false, dbNext = null, dbTimer = 0;
+  var dbRef = null, dbOk = false, dbBusy = false, dbNext = null, dbTimer = 0, dbFails = 0;
   function persist() {
     var data = currentData();
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     if (dbRef && dbOk) { dbNext = data; clearTimeout(dbTimer); dbTimer = setTimeout(flushDb, 700); }
   }
-  function flushDb() {
-    if (dbBusy || !dbNext) return;
+  function flushDb() {   // en skrivning i taget, alltid den senaste planen
+    if (dbBusy || !dbNext || !dbOk) return;
     var data = dbNext; dbNext = null; dbBusy = true;
-    dbRef.set(data).then(function () { dbBusy = false; if (dbNext) flushDb(); }, function () { dbBusy = false; });
+    Promise.resolve().then(function () { return dbRef.set(data); }).then(function () {
+      dbBusy = false; dbFails = 0; if (dbNext) flushDb();
+    }, function () {
+      dbBusy = false; if (!dbNext) dbNext = data;
+      if (++dbFails < 3) setTimeout(flushDb, 4000 * dbFails);
+      else { dbOk = false; $('sub').textContent = 'Sparas i webbläsaren'; }
+    });
+  }
+  function adopt(d, at, keepUndo) {   // visa planen från databasen; egna ändringar ligger kvar ett Ångra bort
+    var copy = JSON.parse(JSON.stringify(d)), was = JSON.stringify(items.map(cleanItem));
+    loadData(copy); baseAt = at; sel = null;
+    afterChange();
+    if (keepUndo) { commit(); edited = false; } else resetHistory();
+    try { localStorage.setItem(KEY, JSON.stringify(copy)); } catch (e) {}
+    render();
+    if (JSON.stringify(items.map(cleanItem)) !== was) toast('Din sparade plan är laddad', keepUndo);
   }
   function connectDb() {
-    if (!window.claude || typeof window.claude.use !== 'function') return;
-    window.claude.use('db').then(function (db) {
-      if (!db) return;
+    var c = window.claude, pr;
+    if (!c || typeof c.use !== 'function') return;
+    try { pr = Promise.resolve(c.use('db')); } catch (e) { return; }
+    pr.then(function (db) {
+      if (!db || typeof db.doc !== 'function') return;
       dbRef = db.doc('plans/main');
-      var tries = 0;
+      var wait = 2000;
       (function read() {
-        dbRef.get().then(function (snap) {
-          var cached = snap.metadata && snap.metadata.fromCache;
-          if (!snap.exists && cached && tries++ < 3) { setTimeout(read, 2500); return; }
-          dbOk = true;
-          var d = snap.exists ? snap.data() : null;
+        Promise.resolve().then(function () { return dbRef.get(); }).then(function (snap) {
+          var cached = !!(snap.metadata && snap.metadata.fromCache), d = snap.exists ? snap.data() : null;
           var dbAt = d && validData(d) ? +d.at || 0 : -1;
-          if (!edited && dbAt > baseAt) {   // nyare plan från ett annat besök eller en annan enhet
-            var copy = JSON.parse(JSON.stringify(d)), was = JSON.stringify(items.map(cleanItem));
-            loadData(copy); baseAt = dbAt; sel = null;
-            try { localStorage.setItem(KEY, JSON.stringify(copy)); } catch (e) {}
-            afterChange(); resetHistory(); render();
-            if (JSON.stringify(items.map(cleanItem)) !== was) toast('Din sparade plan är laddad');
-          } else if (edited || (hasLocal && baseAt > dbAt)) {
-            persist();
-          }
-          $('sub').textContent = 'Sparas automatiskt';
-        }, function () {});
+          if (dbAt > baseAt) adopt(d, dbAt, edited);
+          if (cached) { setTimeout(read, wait); wait = Math.min(wait * 2, 30000); return; }   // ett svar ur cachen räcker inte för att spara
+          dbOk = true; $('sub').textContent = 'Sparas automatiskt';
+          if (edited || (hasLocal && baseAt > dbAt)) persist();   // aldrig startförslaget av sig självt
+        }, function () { setTimeout(read, wait); wait = Math.min(wait * 2, 30000); });
       })();
     }, function () {});
   }
