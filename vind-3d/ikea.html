@@ -687,13 +687,45 @@
   }
 
   // --- fåtöljer, puff och bord ---
-  function ekero(g, x, z, fab) {   // EKERÖ fåtölj: 70 x 73 x 75, sitthöjd 43
+  // DYVLINGE snurrfåtölj (nytillverkning av MILA från 1967): 63 x 75 x 68 cm, sitthöjd 43.
+  // Kelinge manchester, ett runt skal som går runt ryggen och ner till låga armstöd, femarmat förkromat stjärnben.
+  var chromeM = mat(0xc9ccd0);
+  function kelinge(c1, c2) { return mat(0xffffff, { map: stripeTexture(c1, c2, 7) }); }
+  IK.kelGreen = kelinge('#5e6a49', '#4b563a'); IK.kelBlack = kelinge('#2e2e30', '#1e1e20'); IK.kelBeige = kelinge('#cbbb9d', '#b6a585');
+  function shellGeo(Rx, Rz, th, span, hb, hs, n) {   // tjockt böjt skal: högst bak (hb), lägre ut mot armstöden (hs)
+    var pos = [], uv = [], idx = [];
+    for (var i = 0; i <= n; i++) {
+      var f = -span + 2 * span * i / n, sx = Math.sin(f), cz = -Math.cos(f), t = Math.abs(f) / span, h = hb - (hb - hs) * t * t, u = i / n * 9;
+      pos.push(Rx * sx, 0, Rz * cz, Rx * sx, h, Rz * cz, (Rx - th) * sx, h, (Rz - th) * cz, (Rx - th) * sx, 0, (Rz - th) * cz);
+      uv.push(u, 0, u, 1, u, 1, u, 0);
+    }
+    for (var k = 0; k < n; k++) {
+      var a = k * 4, b = (k + 1) * 4;
+      [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(function (e) { idx.push(a + e[0], b + e[1], b + e[0], a + e[0], a + e[1], b + e[1]); });
+    }
+    var e1 = n * 4;
+    idx.push(0, 2, 1, 0, 3, 2, e1, e1 + 1, e1 + 2, e1, e1 + 2, e1 + 3);
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx); geo.computeVertexNormals(); return geo;
+  }
+  function dyvlinge(g, x, z, fab) {
     var c = grp(g);
-    [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { cyl(0.017, 0.012, 0.2, IK.oak, k * 0.27, 0.1, j * 0.27, c, 8); }); });
-    box(0.66, 0.16, 0.66, fab, 0, 0.28, 0.02, c);
-    box(0.6, 0.08, 0.58, fab, 0, 0.39, 0.05, c);
-    box(0.7, 0.42, 0.11, fab, 0, 0.55, -0.29, c).rotation.x = -0.2;
-    [-1, 1].forEach(function (k) { box(0.09, 0.22, 0.5, fab, k * 0.31, 0.47, -0.06, c).rotation.x = -0.1; });
+    for (var i = 0; i < 5; i++) {
+      var a = Math.PI / 2 + i * 2 * Math.PI / 5;
+      box(0.29, 0.025, 0.045, chromeM, Math.cos(a) * 0.145, 0.035, Math.sin(a) * 0.145, c).rotation.y = -a;
+      cyl(0.02, 0.02, 0.022, M.black, Math.cos(a) * 0.285, 0.011, Math.sin(a) * 0.285, c, 10);
+    }
+    cyl(0.028, 0.034, 0.2, chromeM, 0, 0.145, 0, c, 14);
+    cyl(0.11, 0.11, 0.02, chromeM, 0, 0.255, 0, c, 20);
+    var seat = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.28, 0.13, 32), fab);
+    seat.position.set(0, 0.365, 0.05); seat.rotation.y = Math.PI / 2; c.add(seat);   // ränderna framifrån och bakåt
+    var back = grp(c); back.position.set(0, 0.3, 0.02); back.rotation.x = -0.14;
+    back.add(new THREE.Mesh(shellGeo(0.315, 0.365, 0.075, 1.95, 0.38, 0.22, 40), fab));
+    [-0.5, 0, 0.5].forEach(function (f) {   // knappar i ryggen
+      var b = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), fab); b.position.set(0.235 * Math.sin(f), 0.25, -0.285 * Math.cos(f)); back.add(b);
+    });
     c.position.set(x, 0, z); return c;
   }
   var aroMat = mat(0xffffff, { map: stripeTexture('#c9a24a', '#34485e', 9) });
@@ -863,7 +895,7 @@
     jattebo(g, -1.6, 1.3, 0.04, 0.95, { x0: -1.35, x1: -0.75, depth: 1.6 }, IK.beige, IK.beigeLight);
     pillow(g, -0.55, 0.62, 0.42, 0.2, IK.blue); pillow(g, 0.95, 0.62, 0.42, -0.2, IK.mustard); pillow(g, 0.4, 0.6, 0.42, -0.1, IK.cream);
     var tb = listerby(g, -0.05, 1.95, true); sprig(tb, 0, 0.37, -0.1, 1.0); candle(tb, 0.15, 0.37, 0.12); candle(tb, -0.12, 0.37, 0.18);
-    c.chairs = [ekero(g, 0.75, 3.3, IK.blue)];
+    c.chairs = [dyvlinge(g, 0.75, 3.3, IK.kelGreen)];
     floorCushion(g, -1.2, 2.3); people(g, [[-1.2, 2.3, 0.16]], 5);
     c.tv = yxstaby(g, IK.white); c.leftName = 'schäslongen';
     plant(g, -1.45, 4.5, 0.6);
@@ -879,13 +911,13 @@
     utakerFrame(c.bedMode, 1.03, 0, 6.625); utakerFrame(c.bedMode, 0.18, 0, 6.625);
     bedding(c.bedMode, 1.03, 0.27, 6.625, 0.8, 2.0, false, IK.blue); bedding(c.bedMode, 0.18, 0.27, 6.625, 0.8, 2.0, false, IK.mustard);
     people(g, [[-1.05, 0.62, 0.46], [-0.45, 0.62, 0.46], [0.15, 0.62, 0.46], [0.75, 0.62, 0.46]], 0);
-    people(c.chairs[0], [[0, -0.1, 0.43]], 4); tagSeat(c.chairs[0], 4);
+    people(c.chairs[0], [[0, -0.04, 0.43]], 4); tagSeat(c.chairs[0], 4);
     c.eyes = function () { return sofaEyes([-1.05, -0.45, 0.15, 0.75], 0.62, 0.46).concat([chairEye(c.chairs[0], 0.43), poufEye(-1.2, 2.3, 0.16, c.aim)]); };
-    c.names = ['Schäslong', 'Soffa 2', 'Soffa 3', 'Soffa 4', 'EKERÖ', 'Golvkudde'];
-    c.desc = '<b>1 · Ljus och modulär.</b> Låg modulsoffa (JÄTTEBO, 71 cm hög, så hela fönstret syns) med schäslong till vänster, en låg EKERÖ-fåtölj till höger och en golvkudde till vänster, som i G. ' +
+    c.names = ['Schäslong', 'Soffa 2', 'Soffa 3', 'Soffa 4', 'DYVLINGE', 'Golvkudde'];
+    c.desc = '<b>1 · Ljus och modulär.</b> Låg modulsoffa (JÄTTEBO, 71 cm hög, så hela fönstret syns) med schäslong till vänster, en DYVLINGE snurrfåtölj till höger och en golvkudde till vänster, som i G. ' +
       'Vid dörren blir kontor och pyssel en lång gemensam arbetsbänk längs vänstra sidan. Längs högra sidan står två stapelbara UTÅKER-sängar: en låg dagbädd på dagen och två gästsängar på natten (Sängläge).';
     c.items = ['<b>JÄTTEBO</b> modulsoffa, 4-sits med schäslong vänster – höjd 71 cm, djup 95 cm, schäslong 160 cm',
-      '<b>EKERÖ</b> fåtölj – 70 × 73 × 75 cm', '<b>AROMATISK</b> golvkudde', '<b>LISTERBY</b> soffbord, ekfaner – Ø 90 cm, höjd 37 cm',
+      '<b>DYVLINGE</b> snurrfåtölj, Kelinge grön – 63 × 75 × 68 cm, sitthöjd 43 cm, femarmat stjärnben', '<b>AROMATISK</b> golvkudde', '<b>LISTERBY</b> soffbord, ekfaner – Ø 90 cm, höjd 37 cm',
       '<b>YXSTABY</b> TV-stativ på hjul, vit – hylla 137 × 44 cm, höjd 113 cm, för TV upp till 55 tum, låsbara hjul', '<b>LAGKAPTEN</b> bordsskiva 200 × 60 cm + <b>ALEX</b> lådhurts + <b>ADILS</b> ben',
       '<b>FLINTAN</b> kontorsstol, <b>ODGER</b> stol, <b>FORSÅ</b> arbetslampa, <b>SKÅDIS</b> hålpanel 36 × 56 cm',
       '<b>RÅSKOG</b> rullvagn – 35 × 45 × 78 cm', '<b>UTÅKER</b> stapelbar säng × 2 med madrasser 80 × 200 – staplad 46 cm hög',
@@ -904,7 +936,7 @@
     var tb = listerby(c.normal, -0.1, 2.0, false); sprig(tb, -0.35, 0.37, 0, 1.0); candle(tb, 0.2, 0.37, 0.05); candle(tb, 0.32, 0.37, -0.08);
     floorCushion(c.normal, -1.25, 1.95); people(c.normal, [[-1.25, 1.95, 0.16]], 5);
     people(c.normal, [[-1.22, 0.62, 0.44], [-0.61, 0.62, 0.44], [-0.13, 0.62, 0.44], [0.35, 0.62, 0.44]], 0);
-    var sm = wingChair(g, 0.72, 3.32, -0.6, IK.greyMid); c.chairs = [sm]; people(sm, [[0, -0.12, 0.46]], 4); tagSeat(sm, 4);
+    var sm = dyvlinge(g, 0.72, 3.32, IK.kelBlack); c.chairs = [sm]; people(sm, [[0, -0.04, 0.43]], 4); tagSeat(sm, 4);
     c.tv = yxstaby(g, M.black); c.leftName = 'schäslongen';
     plant(g, -1.45, 4.6, 0.6); plant(g, 1.38, 4.6, 0.7);
     deskTop(g, -1.6, -0.8, 5.8, 7.2, IK.oak, M.black, false);
@@ -913,12 +945,12 @@
     skadis(g, 0.7, 1.1, 7.985, 0.36, 0.56); raskog(g, 1.25, 6.75, IK.white); odger(g, 0.95, 6.95, 0, IK.blackBrown);
     box(1.43, 0.1, 1.34, cushM, -0.135, 0.39, 1.59, c.bedMode);
     bedding(c.bedMode, -0.135, 0.44, 1.24, 1.43, 2.04, false, IK.sandBeige);
-    c.eyes = function () { return sofaEyes([-1.22, -0.61, -0.13, 0.35], 0.62, 0.44).concat([chairEye(sm, 0.46), poufEye(-1.25, 1.95, 0.16, c.aim)]); };
-    c.names = ['Schäslong', 'Soffa 2', 'Soffa 3', 'Soffa 4', 'STRANDMON', 'Golvkudde'];
-    c.desc = '<b>2 · Mysig gästlounge.</b> FRIHETEN hörnbäddsoffa med förvaring i schäslongen blir en säng för två, 140 × 204 cm (Sängläge). Din STRANDMON till höger och en golvkudde till vänster ger sex platser. ' +
+    c.eyes = function () { return sofaEyes([-1.22, -0.61, -0.13, 0.35], 0.62, 0.44).concat([chairEye(sm, 0.43), poufEye(-1.25, 1.95, 0.16, c.aim)]); };
+    c.names = ['Schäslong', 'Soffa 2', 'Soffa 3', 'Soffa 4', 'DYVLINGE', 'Golvkudde'];
+    c.desc = '<b>2 · Mysig gästlounge.</b> FRIHETEN hörnbäddsoffa med förvaring i schäslongen blir en säng för två, 140 × 204 cm (Sängläge). En DYVLINGE snurrfåtölj till höger och en golvkudde till vänster ger sex platser. ' +
       'Mörka färger, hög lugg och sammetsgardiner. Kontoret står kvar till vänster och pysselbordet vid gaveln till höger om dörren. Ryggkuddarna är 86 cm höga och skymmer fönstrets nedersta 14 cm.';
     c.items = ['<b>FRIHETEN</b> hörnbäddsoffa med förvaring, Skiftebo mörkgrå – 230 × 151 cm, sitthöjd 44 cm, ryggkuddar 86 cm, bädd 140 × 204 cm',
-      '<b>STRANDMON</b> fåtölj – har ni redan', '<b>AROMATISK</b> golvkudde', '<b>LISTERBY</b> soffbord, ekfaner – 140 × 60 × 37 cm',
+      '<b>DYVLINGE</b> snurrfåtölj, Kelinge svart – 63 × 75 × 68 cm, sitthöjd 43 cm, femarmat stjärnben', '<b>AROMATISK</b> golvkudde', '<b>LISTERBY</b> soffbord, ekfaner – 140 × 60 × 37 cm',
       '<b>YXSTABY</b> TV-stativ på hjul, svart – hylla 137 × 44 cm, höjd 113 cm, för TV upp till 55 tum, låsbara hjul', '<b>MITTZON</b> skrivbord – 140 × 80 cm (eller ert nuvarande)',
       '<b>LINNMON</b> bordsskiva 100 × 60 cm + <b>ADILS</b> ben – pysselbord', '<b>SKÅDIS</b> hålpanel 36 × 56 cm, <b>RÅSKOG</b> rullvagn, <b>FORSÅ</b> arbetslampa, <b>ODGER</b> stol',
       '<b>FLINTAN</b> kontorsstol', '<b>VINDUM</b> matta, hög lugg – 200 × 270 cm', '<b>SANELA</b> sammetsgardiner för förvaringen, <b>FEJKA</b> krukväxter'];
@@ -934,8 +966,8 @@
     var tb = lackTable(c.normal, 0, 2.05, IK.white); sprig(tb, -0.2, 0.45, 0, 1.0); candle(tb, 0.2, 0.45, 0.05);
     floorCushion(c.normal, -1.2, 2.0); floorCushion(c.normal, -0.5, 1.38); people(c.normal, [[-1.2, 2.0, 0.16]], 4); people(c.normal, [[-0.5, 1.38, 0.16]], 5);
     people(c.normal, [[-0.66, 0.55, 0.46], [0, 0.55, 0.46], [0.66, 0.55, 0.46]], 0);
-    var b = wingChair(g, 0.72, 3.32, 0); c.chairs = [b];
-    people(b, [[0, -0.12, 0.46]], 3); tagSeat(b, 3);
+    var b = dyvlinge(g, 0.72, 3.32, IK.kelBeige); c.chairs = [b];
+    people(b, [[0, -0.04, 0.43]], 3); tagSeat(b, 3);
     c.tv = yxstaby(g, IK.white); c.leftName = 'golvkuddarna';
     plant(g, -1.45, 4.6, 0.6); plant(g, 1.4, 4.4, 0.7);
     deskTop(g, -1.45, -0.75, 5.9, 7.1, IK.white, IK.white, true);
@@ -947,12 +979,12 @@
     raskog(g, 1.2, 7.6, IK.white); skadis(g, 0.7, 1.1, 7.985, 0.36, 0.56);
     box(1.99, 0.3, 0.8, IK.white, 0, 0.17, 1.33, c.bedMode); box(1.97, 0.14, 0.78, IK.cream, 0, 0.39, 1.33, c.bedMode);
     bedding(c.bedMode, 0, 0.46, 0.91, 1.64, 2.0, true, IK.sandBeige);
-    c.eyes = function () { return sofaEyes([-0.66, 0, 0.66], 0.55, 0.46).concat([chairEye(b, 0.46), poufEye(-1.2, 2.0, 0.16, c.aim), poufEye(-0.5, 1.38, 0.16, c.aim)]); };
-    c.names = ['Dagbädd vänster', 'Dagbädd mitten', 'Dagbädd höger', 'STRANDMON', 'Golvkudde 1', 'Golvkudde 2'];
-    c.desc = '<b>3 · Dagbädd och klaffbord.</b> HEMNES dagbädd under fönstret, som i dag, blir dubbelsäng 160 × 200 cm (Sängläge). En av era STRANDMON står till höger, och två golvkuddar, en till vänster och en framför dagbädden, ger sex platser. ' +
+    c.eyes = function () { return sofaEyes([-0.66, 0, 0.66], 0.55, 0.46).concat([chairEye(b, 0.43), poufEye(-1.2, 2.0, 0.16, c.aim), poufEye(-0.5, 1.38, 0.16, c.aim)]); };
+    c.names = ['Dagbädd vänster', 'Dagbädd mitten', 'Dagbädd höger', 'DYVLINGE', 'Golvkudde 1', 'Golvkudde 2'];
+    c.desc = '<b>3 · Dagbädd och klaffbord.</b> HEMNES dagbädd under fönstret, som i dag, blir dubbelsäng 160 × 200 cm (Sängläge). En DYVLINGE snurrfåtölj står till höger, och två golvkuddar, en till vänster och en framför dagbädden, ger sex platser. ' +
       'Kontoret får ett höj- och sänkbart TROTTEN, och pysselbordet är ett NORDEN klaffbord som står hopfällt längs högra sidan och fälls ut när ni pysslar (Pysselläge). Dagbäddens rygg är 83 cm och skymmer fönstrets nedersta 11 cm.';
     c.items = ['<b>HEMNES</b> dagbädd med 3 lådor, vit – ca 89 × 209 × 83 cm, två madrasser 80 × 200, blir dubbelsäng 160 × 200',
-      '<b>STRANDMON</b> fåtölj – har ni redan', '<b>AROMATISK</b> golvkudde × 2', '<b>LACK</b> soffbord – 90 × 55 × 45 cm',
+      '<b>DYVLINGE</b> snurrfåtölj, Kelinge beige – 63 × 75 × 68 cm, sitthöjd 43 cm, femarmat stjärnben', '<b>AROMATISK</b> golvkudde × 2', '<b>LACK</b> soffbord – 90 × 55 × 45 cm',
       '<b>YXSTABY</b> TV-stativ på hjul, vit – hylla 137 × 44 cm, höjd 113 cm, för TV upp till 55 tum, låsbara hjul', '<b>TROTTEN</b> skrivbord sitt/stå – 120 × 70 cm, höjd 72–122 cm',
       '<b>NORDEN</b> klaffbord – 26/89/152 × 80 cm, höjd 74 cm, + <b>ODGER</b> stol × 2', '<b>SKÅDIS</b> hålpanel 36 × 56 cm, <b>RÅSKOG</b> rullvagn, <b>FLINTAN</b> kontorsstol',
       '<b>LOHALS</b> matta, jute – 200 × 300 cm', '<b>HANNALENA</b> gardiner för förvaringen, <b>FEJKA</b> krukväxter'];
