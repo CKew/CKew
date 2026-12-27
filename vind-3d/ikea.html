@@ -5,120 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vinden – IKEA-förslag</title>
 <style>
-  :root {
-    --bg: #e9e6df; --panel: rgba(255,255,255,.9); --ink: #24262b; --muted: #666a73;
-    --line: rgba(0,0,0,.12); --accent: #b4472e;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #1d1f23; --panel: rgba(34,36,41,.9); --ink: #eceae5; --muted: #a2a5ad; --line: rgba(255,255,255,.14); --accent: #f08a6c; }
-  }
+  :root { --glass: rgba(27, 24, 21, .8); --hover: rgba(255,255,255,.09); --ink: #f5f0e8; --muted: #b8afa2; --line: rgba(255,255,255,.13); --accent: #e7a35c; --ok: #7cc58a; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
-    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #15110d; color: var(--ink);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+  body.day { background: #e8e3da; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
-  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  #top { top: 12px; left: 12px; right: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-  #top h1 { font-size: 15px; margin: 0 6px 0 0; font-weight: 650; }
-  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line);
-    border-radius: 7px; padding: 5px 10px; cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; user-select: none; }
-  input[type=checkbox] { accent-color: var(--accent); }
-  label[hidden], .group[hidden], #sight[hidden] { display: none; }
-  #fold { display: none; }
-  select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; max-width: 100%; }
-  #sight { display: grid; grid-template-columns: repeat(2, max-content); gap: 1px 18px; margin: 0 0 6px; font-size: 12.5px; color: var(--ink); }
-  #sight .t { grid-column: 1 / -1; color: var(--muted); margin-bottom: 2px; }
-  #sight .s { white-space: nowrap; }
-  #sight .s span { color: var(--muted); }
-  #sight .s.low b { color: var(--accent); }
-  @media (max-width: 560px) {
-    #top { padding: 8px; gap: 6px 8px; }
-    .head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; }
-    #top h1 { font-size: 14px; }
-    #fold { display: inline-block; }
-    body.folded #top > .group:not(#tvctl), body.folded #desc { display: none; }
-    button { padding: 4px 8px; font-size: 13px; }
-    #info .hint { display: none; }
-    #desc { margin: 0 0 4px; font-size: 12.5px; }
-    select { font-size: 13px; padding: 3px 4px; }
-    input[type=range] { width: 74px; }
-    #tvval { font-size: 12px; }
-    #sight { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 10px; font-size: 11.5px; }
-    #sight .s { white-space: normal; }
-  }
-  #info { left: 12px; bottom: 12px; padding: 8px 12px; color: var(--muted); font-size: 12.5px; max-width: min(520px, calc(100% - 24px)); }
-  #info b { color: var(--ink); font-weight: 600; }
-  #desc { margin: 0 0 6px; color: var(--ink); font-size: 13px; }
-  .lbl { color: var(--muted); font-size: 12.5px; margin-right: 2px; }
-  #list summary { cursor: pointer; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
-  #items { margin: 2px 0 6px; padding-left: 18px; max-height: 32vh; overflow: auto; color: var(--ink); }
-  #items li { margin: 2px 0; }
-  #note { margin: 0 0 6px; }
-  #tvval { margin: 0 0 6px; color: var(--ink); font-size: 12.5px; }
-  input[type=range] { width: 96px; accent-color: var(--accent); vertical-align: middle; }
+  .glass { position: fixed; background: var(--glass); border: 1px solid var(--line); border-radius: 14px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 10px; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .icon-btn { width: 34px; height: 34px; display: grid; place-items: center; color: var(--muted); }
+  .icon-btn:hover, .tool:hover, .seg button:hover, .tabs button:hover { background: var(--hover); color: var(--ink); }
+
+  #brand { top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; }
+  #brand h1 { margin: 0; font-size: 15px; font-weight: 650; }
+  #brand small { display: block; color: var(--muted); font-size: 11.5px; }
+  #styles { top: 12px; right: 12px; display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 12px; }
+  #styles > span { color: var(--muted); font-size: 12px; margin-right: 4px; }
+  .sw { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; font-size: 12.5px; color: var(--muted); }
+  .sw i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .sw[aria-pressed="true"] { background: rgba(255,255,255,.13); color: var(--ink); }
+
+  #dock { bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: stretch; gap: 4px; padding: 5px;
+    max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none; }
+  #dock::-webkit-scrollbar { display: none; }
+  .seg { display: flex; gap: 2px; }
+  .seg button, .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 7px 10px; min-width: 64px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: var(--ink); }
+  .tool[aria-pressed="true"] { background: var(--accent); color: #1f1812; }
+  .seg .s, .tool .s { display: none; }
+  .sep { width: 1px; background: var(--line); margin: 6px 3px; flex: none; }
+
+  #badge { bottom: 88px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; }
+  #badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(124,197,138,.18); }
+  #badge.warn .dot { background: var(--accent); box-shadow: 0 0 0 4px rgba(231,163,92,.18); }
+
+  .card { padding: 12px 14px; }
+  .card h2 { margin: 0 0 6px; font-size: 14px; font-weight: 650; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #tvpanel { bottom: 88px; right: 12px; width: 300px; }
+  .row { display: grid; grid-template-columns: 76px 1fr 58px; align-items: center; gap: 8px; margin: 4px 0; font-size: 12.5px; color: var(--muted); }
+  .row output { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .small { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  .link { color: var(--accent); padding: 4px 0; font-size: 12.5px; }
+  #tvSum { color: var(--ink); font-size: 12.5px; margin: 2px 0 6px; }
+
+  #drawer { top: 12px; right: 12px; bottom: 88px; width: 370px; display: flex; flex-direction: column; z-index: 5; }
+  .tabs { display: flex; gap: 2px; margin: 4px 0 10px; }
+  .tabs button { padding: 6px 11px; color: var(--muted); font-size: 13px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); background: rgba(255,255,255,.13); }
+  .pane { overflow: auto; flex: 1; padding-right: 4px; }
+  .zone { display: grid; grid-template-columns: 12px 1fr; gap: 10px; margin: 0 0 12px; }
+  .zone i { width: 12px; height: 12px; border-radius: 4px; margin-top: 4px; }
+  .zone p { margin: 1px 0 0; color: var(--muted); font-size: 13px; }
+  .pane h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 14px 0 4px; font-weight: 600; }
+  .pane ul { margin: 0; padding: 0; list-style: none; }
+  .pane li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .pane li span { color: var(--muted); text-align: right; }
+  .pane > p { color: var(--muted); font-size: 13px; }
+  .seat { display: grid; grid-template-columns: 1fr auto 96px; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .seat span:last-child { color: var(--muted); text-align: right; }
+  .seat.low b { color: var(--accent); }
+  .opt { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .opt input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  #hint { top: 66px; left: 50%; transform: translateX(-50%); padding: 8px 14px; font-size: 13px; transition: opacity .6s; pointer-events: none; white-space: nowrap; }
+  #hint.gone { opacity: 0; }
+  [hidden] { display: none !important; }
   #err { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; }
+
+  @media (max-width: 700px) {
+    #brand small, #styles > span, .sw span { display: none; }
+    .sw { padding: 4px; }
+    #dock { left: 8px; right: 8px; bottom: 8px; transform: none; max-width: none; justify-content: space-between; }
+    .seg button, .tool { min-width: 0; flex: 1; padding: 6px 2px; font-size: 10.5px; }
+    .seg { flex: 4; } .seg .l, .tool .l { display: none; } .seg .s, .tool .s { display: inline; }
+    #badge { bottom: 82px; left: 8px; }
+    #tvpanel { left: 8px; right: 8px; width: auto; bottom: 82px; }
+    #drawer { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; height: 74vh; z-index: 6; }
+    #hint { white-space: normal; width: calc(100% - 24px); text-align: center; top: 60px; }
+  }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" aria-label="3D-modell av vinden"></canvas>
 
-<div id="top" class="panel">
-  <div class="head"><h1>Vinden – IKEA-förslag</h1><button id="fold" aria-expanded="true">Dölj menyer</button></div>
-  <div class="group" id="views">
-    <button data-view="overview" aria-pressed="true">Översikt</button>
-    <button data-view="window">Mot fönstret</button>
-    <button data-view="sofa">Från soffan</button>
-    <button data-view="desk">Arbetsplatsen</button>
-    <button data-view="plan">Planvy</button>
-    <button data-view="section">Sektion</button>
-  </div>
-  <div class="group" id="props" role="group" aria-label="Koncept">
-    <span class="lbl">Koncept</span>
-    <button data-prop="k1" aria-pressed="true">1 · Ljus och modulär</button>
-    <button data-prop="k2">2 · Mysig gästlounge</button>
-    <button data-prop="k3">3 · Dagbädd och klaffbord</button>
-  </div>
-  <div class="group" id="tvctl">
-    <span class="lbl">TV-stativ</span>
-    <label>Sidled <input type="range" id="tvX" min="-1" max="1" step="0.01"></label>
-    <label>Avstånd <input type="range" id="tvZ" min="2" max="7.6" step="0.01"></label>
-    <label>Vridning <input type="range" id="tvR" min="-40" max="40" step="1"></label>
-    <label>TV-höjd <input type="range" id="tvH" min="80" max="110" step="1"></label>
-    <button id="tvReset" type="button">Återställ</button>
-  </div>
-  <div class="group">
-    <label><input type="checkbox" id="tBed"> Sängläge</label>
-    <label id="lCraft" hidden><input type="checkbox" id="tCraft"> Pysselläge</label>
-    <label><input type="checkbox" id="tPpl" checked> Personer</label>
-    <label><input type="checkbox" id="tDims" checked> Mått</label>
-    <label><input type="checkbox" id="tFurn" checked> Möbler</label>
-    <label><input type="checkbox" id="tCurt" checked> Draperier</label>
-    <label><input type="checkbox" id="tEve" checked> Kvällsljus</label>
-  </div>
+<header id="brand" class="glass">
+  <div><h1>Vinden</h1><small>Nytt förslag · bara IKEA</small></div>
+  <button id="infoBtn" class="icon-btn" aria-label="Om förslaget, inköpslista och inställningar" aria-expanded="false" title="Om förslaget">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.6v.1"/></svg></button>
+</header>
+
+<div id="styles" class="glass" role="group" aria-label="Stil">
+  <span>Stil</span>
+  <button class="sw" data-theme="ljus" title="Ljus: ek, linne och beige"><i style="background:linear-gradient(135deg,#d6cab4 50%,#c39b6a 50%)"></i><span>Ljus</span></button>
+  <button class="sw" data-theme="skog" title="Skog: grönt, grått och sammet"><i style="background:linear-gradient(135deg,#5e6a49 50%,#a65a3c 50%)"></i><span>Skog</span></button>
+  <button class="sw" data-theme="mork" title="Mörk: svart, jute och rost"><i style="background:linear-gradient(135deg,#2e2e30 50%,#b79b6d 50%)"></i><span>Mörk</span></button>
 </div>
 
-<div id="info" class="panel">
-  <p id="desc"></p>
-  <p id="tvval"></p>
-  <div id="sight"></div>
-  <details id="list"><summary>Inköpslista (IKEA)</summary><ul id="items"></ul>
-    <p id="note">Möblerna är ritade med IKEA:s mått. YXSTABY är förenklad: hur högt TV-fästet sitter har jag antagit (justera med TV-höjd). TV:n och skärmarna är era egna. Kontrollera artikel och mått på ikea.se före köp – sortimentet ändras.</p></details>
-  <span class="hint"><b>800 × 450 cm</b>, 330 cm mellan draperierna, <b>220 cm</b> till nock.
-  Dra för att rotera · skift/högerklick eller två fingrar för att panorera · scrolla/nyp för att zooma.</span>
-</div>
+<nav id="dock" class="glass" aria-label="Vyer och lägen">
+  <div class="seg" id="views" role="group" aria-label="Vy">
+    <button data-view="overview" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="l">Översikt</span><span class="s">Översikt</span></button>
+    <button data-view="door" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 21V4h11v17"/><path d="M3 21h18"/><path d="M14 12.5v.1"/></svg><span class="l">Från dörren</span><span class="s">Dörren</span></button>
+    <button data-view="sofa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3 12.5a1.8 1.8 0 0 1 3.6 0V14h10.8v-1.5a1.8 1.8 0 0 1 3.6 0V18H3z"/><path d="M5 18v2M19 18v2"/></svg><span class="l">Soffan</span><span class="s">Soffan</span></button>
+    <button data-view="top" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 10h16M12 10v11"/></svg><span class="l">Ovanifrån</span><span class="s">Ovan</span></button>
+  </div>
+  <div class="sep"></div>
+  <button class="tool" id="tEve" aria-pressed="true" title="Kvällsljus eller dagsljus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="l">Kväll</span><span class="s">Kväll</span></button>
+  <button class="tool" id="tGame" aria-pressed="false" title="Spelkväll vid soffbordet"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9v.1M15 9v.1M9 15v.1M15 15v.1M12 12v.1"/></svg><span class="l">Spel</span><span class="s">Spel</span></button>
+  <button class="tool" id="tBed" aria-pressed="false" title="Bädda för gäster"><svg viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><path d="M6.5 11.5v.1"/></svg><span class="l">Säng</span><span class="s">Säng</span></button>
+  <button class="tool" id="tTv" aria-pressed="false" title="Flytta TV-stativet"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="l">Flytta TV</span><span class="s">TV</span></button>
+</nav>
 
+<button id="badge" class="glass" hidden><span class="dot"></span><span id="badgeTxt"></span></button>
+
+<section id="tvpanel" class="glass card" hidden aria-label="TV-stativ">
+  <h2>TV-stativet YXSTABY <button class="icon-btn" id="tvClose" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+  <p id="tvSum"></p>
+  <div class="row"><label for="tvZ">Till soffan</label><input type="range" id="tvZ" min="1.6" max="7.7" step="0.01"><output id="oZ"></output></div>
+  <div class="row"><label for="tvX">I sidled</label><input type="range" id="tvX" min="-1" max="1" step="0.01"><output id="oX"></output></div>
+  <div class="row"><label for="tvR">Vridning</label><input type="range" id="tvR" min="-40" max="40" step="1"><output id="oR"></output></div>
+  <div class="row"><label for="tvH">TV-höjd</label><input type="range" id="tvH" min="80" max="110" step="1"><output id="oH"></output></div>
+  <p class="small">Du kan också dra stativet direkt i bilden. Takfallet och möblerna stoppar det.</p>
+  <button class="link" id="tvReset">Återställ</button>
+</section>
+
+<aside id="drawer" class="glass card" hidden aria-label="Om förslaget">
+  <h2>Förslaget <button class="icon-btn" id="drawerClose" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="plan" aria-selected="true">Planen</button>
+    <button role="tab" data-tab="buy" aria-selected="false">Inköp</button>
+    <button role="tab" data-tab="sight" aria-selected="false">Sikt</button>
+    <button role="tab" data-tab="show" aria-selected="false">Visa</button>
+  </div>
+  <div class="pane" data-pane="plan">
+    <div class="zone"><i style="background:#e7a35c"></i><div><b>Lounge vid fönstret</b><p>Låg JÄTTEBO med schäslong (71 cm, under fönsterbrädan), en DYVLINGE som snurrar mot TV:n eller soffbordet och en puff vid soffans hörn. Sex platser.</p></div></div>
+    <div class="zone"><i style="background:#7cc58a"></i><div><b>TV nära soffan</b><p>YXSTABY på hjul står <span id="tvDist">3,0 m</span> från soffan i stället för 4,4 m, så bilden blir mycket större. Alla sex ser hela skärmen. Dra stativet dit du vill.</p></div></div>
+    <div class="zone"><i style="background:#8fb3d9"></i><div><b>Kontor och pyssel</b><p>En 2 meter lång arbetsbänk längs högra sidan: skrivbordet närmast TV:n och pysselhörnan vid dörren med hålpanel och rullvagn.</p></div></div>
+    <div class="zone"><i style="background:#c9a0dc"></i><div><b>Sovnisch</b><p>Två stapelbara UTÅKER bakom ribbväggen, där det inte finns förvaring att blockera. Soffa på dagen, dubbelsäng för gäster.</p></div></div>
+    <div class="zone"><i style="background:#b8afa2"></i><div><b>Förvaringen</b><p>Alla fack längs väggarna får gardiner. Framför facken står bara lätta saker som puffen, sidobordet och rullvagnen, plus arbetsbänken, som man når under.</p></div></div>
+  </div>
+  <div class="pane" data-pane="buy" hidden id="items"></div>
+  <div class="pane" data-pane="sight" hidden><div id="seats"></div>
+    <p>Beräknat med alla sex på plats: hur stor del av skärmen var och en ser, avståndet och vinkeln mot skärmen. Siffrorna uppdateras när du flyttar TV:n.</p></div>
+  <div class="pane" data-pane="show" hidden>
+    <label class="opt">Personer <input type="checkbox" id="oPpl"></label>
+    <label class="opt">Mått <input type="checkbox" id="oDims" checked></label>
+    <label class="opt">Gardiner <input type="checkbox" id="oCurt" checked></label>
+    <label class="opt">Möbler <input type="checkbox" id="oFurn" checked></label>
+    <h3>Om modellen</h3>
+    <p>Rummet är 800 × 450 cm, 330 cm mellan draperierna och 220 cm till nock. Takhöjderna bygger på en antagen yttervägg på 20 cm bakom draperierna, och fönsterbrädan är uppskattad till 72 cm. Möblerna är ritade med IKEA:s mått i förenklad form. Kontrollera artikel och mått på ikea.se före köp.</p>
+  </div>
+</aside>
+
+<div id="hint" class="glass">Dra för att snurra · nyp eller scrolla för att zooma · dra TV:n för att flytta den</div>
 <div id="err">3D-biblioteket kunde inte laddas.</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
   if (!window.THREE) { document.getElementById('err').style.display = 'grid'; return; }
-
+  var $ = function (id) { return document.getElementById(id); };
   // ---------- Mått (meter). x = bredd, y = höjd, z = längd (z=0 är gaveln med fönstret) ----------
   var L = 8.0;        // längd
   var W = 4.5;        // bredd vid ytterkanterna
@@ -129,36 +180,53 @@
   function H(x) { return EAVE + (RIDGE - EAVE) * (1 - Math.abs(x) / HW); }  // takhöjd vid x
   var KNEE = H(HI);   // höjd där draperierna möter taket (~0,73 m)
 
-  var canvas = document.getElementById('c');
+
+  // ---------- Renderare: mjuka skuggor och filmisk tonkurva ----------
+  var canvas = $('c');
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(50, 1, 0.05, 100);
+  var shadowsDirty = true, lastShadowT = 0;
+  function dirty() { shadowsDirty = true; }
+  var SHADOW = Math.min(window.innerWidth, window.innerHeight) < 700 ? 512 : 1024;
 
+  // ---------- Ljus ----------
   var dayLights = new THREE.Group(), eveLights = new THREE.Group(), eveFx = new THREE.Group();
   scene.add(dayLights, eveLights, eveFx);
-  dayLights.add(new THREE.AmbientLight(0xffffff, 0.34));
-  dayLights.add(new THREE.HemisphereLight(0xffffff, 0xcbb089, 0.5));
-  var sun = new THREE.DirectionalLight(0xfff3dc, 0.38); sun.position.set(1.5, 3, -6); dayLights.add(sun);
-  var fill = new THREE.DirectionalLight(0xdfe8ff, 0.18); fill.position.set(-2, 2, 9); dayLights.add(fill);
+  // Dag: himmelsljus och ett mjukt överljus med skuggor
+  dayLights.add(new THREE.HemisphereLight(0xfffaf0, 0xc9ae86, 0.75));
+  dayLights.add(new THREE.AmbientLight(0xffffff, 0.18));
+  var sun = new THREE.DirectionalLight(0xfff1dc, 0.75);
+  sun.position.set(1.2, 7, 1.5); sun.target.position.set(0, 0, 4);
+  sun.castShadow = true; sun.shadow.mapSize.set(SHADOW * 2, SHADOW * 2);
+  (function (c) { c.left = -6; c.right = 6; c.top = 6; c.bottom = -6; c.near = 1; c.far = 16; })(sun.shadow.camera);
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  dayLights.add(sun, sun.target);
   var winLight = new THREE.PointLight(0xfff1d0, 0.35, 7); winLight.position.set(0, 1.4, 0.6); dayLights.add(winLight);
-  // Kvällsljus: dämpat varmt grundljus, spotlights i nocken och ljuslist längs sidorna
-  eveLights.add(new THREE.AmbientLight(0xffd2a6, 0.07));
-  eveLights.add(new THREE.HemisphereLight(0xffddb8, 0x7a5232, 0.06));
-  [[-1.22, 0.8, 0.5, 0.45, 2.6], [0.4, 0.6, 1.85, 0.35, 2.0], [-1.1, 0.98, 7.27, 0.38, 2.4]].forEach(function (a) {
-    var l = new THREE.PointLight(0xffa850, a[3], a[4], 1.6); l.position.set(a[0], a[1], a[2]); eveLights.add(l);   // bordslampa, ljus, klotlampa
+  // Kväll: dämpat grundljus, spotlights i nocken med skuggor, ljuslist längs knäväggarna och lampor
+  eveLights.add(new THREE.HemisphereLight(0xffd9b4, 0x6b4a2c, 0.12));
+  eveLights.add(new THREE.AmbientLight(0xffc99c, 0.05));
+  var GLOW = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd9a0).convertSRGBToLinear(), toneMapped: false });
+  var eveOnly = [], lampLights = [];
+  [1.2, 4.0, 6.8].forEach(function (z) {
+    var s = new THREE.SpotLight(0xffb979, 1.0, 7, 1.0, 0.8, 1.5);
+    s.position.set(0, 1.84, z); s.target.position.set(0, 0, z);
+    s.castShadow = true; s.shadow.mapSize.set(SHADOW, SHADOW); s.shadow.camera.near = 0.2; s.shadow.camera.far = 6;
+    s.shadow.bias = -0.0006; s.shadow.normalBias = 0.02;
+    eveLights.add(s, s.target);
   });
-  var GLOW = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd9a0).convertSRGBToLinear() });
-  var eveOnly = [];   // detaljer som bara syns i kvällsljus (bakgrundsljus, projektorns ljuskägla)
   [1.2, 2.6, 4.0, 5.4, 6.8].forEach(function (z) {
-    var l = new THREE.PointLight(0xffb870, 0.5, 3.6, 2); l.position.set(0, 1.7, z); eveLights.add(l);
     var d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 20), GLOW);
     d.rotation.x = Math.PI / 2; d.position.set(0, 1.857, z); eveFx.add(d);
   });
+  [2.6, 5.4].forEach(function (z) { var l = new THREE.PointLight(0xffb870, 0.3, 3.4, 2); l.position.set(0, 1.7, z); eveLights.add(l); });
   [-1, 1].forEach(function (k) {
     [1.3, 4.0, 6.7].forEach(function (z) {
-      var l = new THREE.PointLight(0xffa858, 0.3, 2.2, 1.6); l.position.set(k * 1.45, 0.86, z); eveLights.add(l);
+      var l = new THREE.PointLight(0xffa858, 0.28, 2.2, 1.6); l.position.set(k * 1.45, 0.86, z); eveLights.add(l);
     });
     var strip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, L - 0.3), GLOW);
     strip.position.set(k * (HI - 0.05), KNEE + 0.02, L / 2); eveFx.add(strip);   // precis under takfallet, ovanför draperierna
@@ -242,9 +310,18 @@
     curtain: mat(0xffffff, { map: texCurtain, side: THREE.DoubleSide })
   };
 
-  var shell = new THREE.Group(), desk = new THREE.Group(), screen = new THREE.Group(),
-      curtains = new THREE.Group(), dims = new THREE.Group();
-  scene.add(shell, desk, screen, curtains, dims);
+
+  // ---------- Grupper och material som byts med stilen ----------
+  var shell = new THREE.Group(), desk = new THREE.Group(), screen = new THREE.Group(), curtains = new THREE.Group(),
+      dims = new THREE.Group(), design = new THREE.Group();
+  scene.add(shell, desk, screen, curtains, dims, design);
+  M.pane.toneMapped = false;
+  var R = {
+    sofa: mat(0xffffff), sofaCush: mat(0xffffff), chair: mat(0xffffff), rug: mat(0xffffff),
+    curtain: mat(0xffffff, { side: THREE.DoubleSide }), pA: mat(0xffffff), pB: mat(0xffffff), pC: mat(0xffffff),
+    throw_: mat(0xffffff), stand: mat(0xffffff), standShelf: mat(0xffffff), bedCover: mat(0xffffff), bedCover2: mat(0xffffff),
+    cushion: mat(0xffffff)
+  };
 
   // ---------- Hjälpfunktioner ----------
   var INSIDE = new THREE.Vector3(0, 1, L / 2);
@@ -328,7 +405,7 @@
       uv.setXY(i, (u / width + 0.5) * width * 1.6, (p.getY(i) / height + 0.5) * height * 1.1);
     }
     g.computeVertexNormals();
-    var m = new THREE.Mesh(g, M.curtain);
+    var m = new THREE.Mesh(g, R.curtain);
     m.position.set(cx, height / 2, cz); m.rotation.y = rotY;
     (parent || curtains).add(m); return m;
   }
@@ -348,14 +425,14 @@
     if (kind === 'curtain') curtain(z1 - z0 - 0.1, KNEE - 0.03, 0, 0, 0, curtains, side * (HI - 0.02), (z0 + z1) / 2, Math.PI / 2);
   }
   // Höger sida sett mot fönstret (+x)
-  var right = [[0, 1.2, 'panel'], [1.2, 2.2, 'curtain'], [2.2, 3.1, 'open'], [3.1, 4.3, 'curtain'], [4.3, 5.5, 'curtain'], [5.5, 6.6, 'open'], [6.6, 7.8, 'open'], [7.8, 8, 'panel']];
+  var right = [[0, 1.2, 'panel'], [1.2, 2.2, 'curtain'], [2.2, 3.1, 'curtain'], [3.1, 4.3, 'curtain'], [4.3, 5.5, 'curtain'], [5.5, 6.6, 'curtain'], [6.6, 7.8, 'curtain'], [7.8, 8, 'panel']];
   // Vänster sida sett mot fönstret (-x)
-  var left = [[0, 1.2, 'panel'], [1.2, 2.3, 'panel'], [2.3, 3.3, 'open'], [3.3, 4.4, 'curtain'], [4.4, 5.5, 'curtain'], [5.5, 8, 'panel']];
+  var left = [[0, 1.2, 'panel'], [1.2, 2.3, 'panel'], [2.3, 3.3, 'curtain'], [3.3, 4.4, 'curtain'], [4.4, 5.5, 'curtain'], [5.5, 8, 'panel']];
   [[1, right], [-1, left]].forEach(function (sb) {
     sb[1].forEach(function (b, i) { bay(sb[0], b[0], b[1], b[2]); if (i > 0) divider(sb[0], b[0]); });
   });
 
-  // ---------- Inredning: skrivbordet och avskärmningen till höger om det ----------
+  // ---------- Ribbväggen (avskärmningen vid skrivbordet) står kvar ----------
   // Ribbvägg (avskärmning) som följer takfallet
   (function () {
     var z = 5.62, xIn = -0.5, d = 0.03;
@@ -370,22 +447,8 @@
     rail.rotation.z = Math.atan2(H(xIn) - KNEE, HI + xIn);
   })();
 
-  // Skrivbord med två skärmar
-  (function () {
-    var cx = -1.2, cz = 6.55, h = 0.72;
-    box(0.8, 0.03, 1.6, M.white, cx, h, cz);
-    [-0.6, 0.6].forEach(function (dz) {
-      box(0.06, h - 0.03, 0.05, M.white, cx, (h - 0.03) / 2, cz + dz);
-      box(0.68, 0.025, 0.07, M.white, cx, 0.012, cz + dz);
-    });
-    [-0.3, 0.3].forEach(function (dz) {
-      var m = box(0.025, 0.33, 0.56, M.black, cx - 0.1, h + 0.25, cz + dz); m.rotation.y = dz > 0 ? 0.12 : -0.12;
-    });
-    cyl(0.018, 0.018, 0.3, M.black, cx - 0.16, h + 0.15, cz, desk, 8);
-    box(0.16, 0.02, 0.44, M.black, cx + 0.18, h + 0.025, cz + 0.05);   // tangentbord
-  })();
 
-  // ---------- Loungemöbler: byggstenar ----------
+  // ---------- Byggdelar (IKEA-möbler och detaljer) ----------
   var F = {
     linen: mat(0xb9ad9b), linenLight: mat(0xd6cdbf), sage: mat(0x8f9c86), rust: mat(0xb26a4c),
     mustard: mat(0xc9a24a), wing: mat(0x66717f), oak: mat(0xc49a6c), darkWood: mat(0x3a2c26),
@@ -393,60 +456,10 @@
     shade: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe3b3).convertSRGBToLinear() }),
     tv: new THREE.MeshBasicMaterial({ color: new THREE.Color(0x1d2027).convertSRGBToLinear() })
   };
-  var lounge = new THREE.Group(); scene.add(lounge);
-
-  // Låg loungesoffa (vänd mot +z). Ryggens överkant hamnar på 65 cm, under fönsterbrädan.
-  function sofa(g, cx, cz, w, d, fabric, cushion, n, chaise) {
-    var s = new THREE.Group(), a = 0.16;
-    box(w, 0.24, d, fabric, 0, 0.2, 0, s);
-    box(w, 0.5, a, fabric, 0, 0.36, -d / 2 + a / 2, s);
-    [-1, 1].forEach(function (k) {
-      box(a, 0.42, d, fabric, k * (w / 2 - a / 2), 0.31, 0, s);
-      [-1, 1].forEach(function (j) { cyl(0.02, 0.02, 0.08, M.black, k * (w / 2 - 0.08), 0.04, j * (d / 2 - 0.08), s, 8); });
-    });
-    var iw = (w - 2 * a) / n;
-    for (var i = 0; i < n; i++) {
-      var x = -w / 2 + a + iw * (i + 0.5);
-      box(iw - 0.02, 0.12, d - 0.2, cushion, x, 0.38, 0.08, s);
-      box(iw - 0.04, 0.3, 0.16, cushion, x, 0.5, -d / 2 + 0.25, s).rotation.x = -0.18;
-    }
-    if (chaise) {   // schäslong i vänster ände, sticker ut i rummet
-      var cw = iw + a, cxl = -w / 2 + cw / 2, cl = chaise;
-      box(cw, 0.24, cl, fabric, cxl, 0.2, d / 2 + cl / 2, s);
-      box(a, 0.42, cl, fabric, -w / 2 + a / 2, 0.31, d / 2 + cl / 2, s);
-      box(iw - 0.02, 0.12, cl + 0.02, cushion, -w / 2 + a + iw / 2, 0.38, d / 2 + cl / 2 - 0.03, s);
-    }
-    s.position.set(cx, 0, cz); g.add(s); return s;
-  }
   function pillow(g, x, y, z, rotY, material) {
     var m = box(0.42, 0.4, 0.13, material, x, y, z, g); m.rotation.set(-0.3, rotY, 0, 'YXZ'); return m;
   }
-  // TV 55" på låg bänk, skärmen vänd mot fönstret (-z). Överkant ca 110 cm.
-  function tvUnit(g, x, z) {
-    var t = new THREE.Group();
-    box(1.3, 0.26, 0.4, F.oak, 0, 0.19, 0, t);
-    [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { cyl(0.018, 0.018, 0.06, M.black, k * 0.58, 0.03, j * 0.15, t, 8); }); });
-    box(0.5, 0.02, 0.24, M.black, 0, 0.33, 0, t);
-    box(0.06, 0.06, 0.04, M.black, 0, 0.37, 0.01, t);
-    box(1.23, 0.71, 0.035, M.black, 0, 0.755, 0, t);
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.19, 0.67), F.tv);
-    scr.position.set(0, 0.755, -0.019); scr.rotation.y = Math.PI; t.add(scr);
-    t.position.set(x, 0, z); g.add(t); return t;
-  }
   function rug(g, x, z, w, d, material) { return box(w, 0.012, d, material, x, 0.006, z, g); }
-  function roundTable(g, x, z, r, h, material) {
-    cyl(r, r, 0.035, material, x, h - 0.018, z, g, 40);
-    cyl(0.035, 0.035, h - 0.05, material, x, (h - 0.05) / 2 + 0.015, z, g, 12);
-    cyl(r * 0.55, r * 0.55, 0.02, material, x, 0.01, z, g, 24);
-  }
-  function pouf(g, x, z, r, h, material) { return cyl(r, r * 0.94, h, material, x, h / 2, z, g, 24); }
-  function lamp(g, x, z, h, baseY) {   // golv- eller bordslampa med varm skärm
-    var y0 = baseY || 0;
-    cyl(0.11, 0.11, 0.02, M.black, x, y0 + 0.01, z, g, 20);
-    cyl(0.011, 0.011, h - 0.2, M.black, x, y0 + (h - 0.2) / 2, z, g, 8);
-    var sh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.2, 24, 1, true), F.shade);
-    sh.material.side = THREE.DoubleSide; sh.position.set(x, y0 + h - 0.1, z); g.add(sh);
-  }
   function plant(g, x, z, h) {
     cyl(0.15, 0.11, 0.26, F.pot, x, 0.13, z, g, 20);
     [[0, 0.62, 0, 0.2], [0.1, 0.48, 0.06, 0.16], [-0.09, 0.5, -0.07, 0.15], [0.02, 0.8, -0.03, 0.14]].forEach(function (b) {
@@ -454,40 +467,7 @@
       m.position.set(x + b[0] * k, 0.26 + (b[1] - 0.26) * k, z + b[2] * k); g.add(m);
     });
   }
-  function wingChair(g, x, z, rotY, fabric) {   // befintlig öronlappsfåtölj, ca 82 x 96 x 101 cm
-    var c = new THREE.Group(), fw = fabric || F.wing;
-    box(0.7, 0.3, 0.62, fw, 0, 0.31, 0.12, c);
-    box(0.62, 0.78, 0.16, fw, 0, 0.62, -0.33, c).rotation.x = -0.2;
-    [-1, 1].forEach(function (k) {
-      box(0.1, 0.5, 0.66, fw, k * 0.36, 0.41, 0.1, c);
-      box(0.08, 0.5, 0.3, fw, k * 0.37, 0.75, -0.2, c).rotation.x = -0.2;
-      cyl(0.022, 0.016, 0.16, M.black, k * 0.3, 0.08, 0.38, c, 8);
-      cyl(0.022, 0.016, 0.16, M.black, k * 0.3, 0.08, -0.3, c, 8);
-    });
-    c.position.set(x, 0, z); c.rotation.y = rotY; g.add(c); return c;
-  }
-
-  // TV fast monterad på en stolpe mellan golv och takstol, med låg hylla för spelkonsol under
-  function tvPost(g, x, z) {
-    var t = new THREE.Group(), top = H(x) - 0.01;
-    box(0.07, top, 0.07, M.white, 0, top / 2, 0.06, t);
-    box(1.0, 0.24, 0.36, F.oak, 0, 0.18, 0.02, t);
-    box(0.3, 0.2, 0.05, M.black, 0, 0.78, 0, t);
-    box(1.23, 0.71, 0.035, M.black, 0, 0.78, -0.045, t);
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.19, 0.67), F.tv);
-    scr.position.set(0, 0.78, -0.064); scr.rotation.y = Math.PI; t.add(scr);
-    t.position.set(x, 0, z); g.add(t); return t;
-  }
-  // Höj- och sänkbart soffbord: 45 cm som soffbord, 68 cm som spelbord
-  function gameTable(g, x, z, w, d, h) {
-    var t = new THREE.Group();
-    box(w, 0.04, d, F.oak, 0, h - 0.02, 0, t);
-    box(w * 0.55, 0.03, d * 0.6, M.black, 0, 0.015, 0, t);
-    [-1, 1].forEach(function (k) { box(0.05, h - 0.07, 0.05, M.black, 0, 0.03 + (h - 0.07) / 2, k * d * 0.22, t); });
-    t.position.set(x, 0, z); g.add(t); return t;
-  }
-
-  // ---------- Stil enligt referensbilden: varma jordfärger, mörkt räfflat trä, ryamatta, växter och levande ljus ----------
+  // ---------- Texturer och material för detaljer ----------
   function stripeTexture(c1, c2, n) {
     var cv = document.createElement('canvas'); cv.width = 256; cv.height = 8;
     var g = cv.getContext('2d'), w = 256 / n;
@@ -533,39 +513,6 @@
       m.position.set(x + b[0] * k, y + b[1] * k, z + b[2] * k); g.add(m);
     });
   }
-  // Runt, mörkt och räfflat bord. Skivan kan höjas till spelhöjd.
-  function drumTable(g, x, z, r, h) {
-    var t = new THREE.Group();
-    cyl(r * 0.92, r * 0.92, 0.38, S2.drum, 0, 0.19, 0, t, 48);
-    if (h > 0.45) cyl(0.05, 0.05, h - 0.4, M.black, 0, 0.38 + (h - 0.4) / 2, 0, t, 12);
-    cyl(r, r, 0.035, S2.drumTop, 0, h - 0.018, 0, t, 48);
-    t.position.set(x, 0, z); g.add(t); return t;
-  }
-  function sideTable(g, x, z, r, h) {   // litet svart metallbord
-    cyl(r, r, 0.02, M.black, x, h - 0.01, z, g, 24);
-    for (var i = 0; i < 3; i++) { var a = i * 2.094; cyl(0.008, 0.008, h - 0.02, M.black, x + Math.cos(a) * r * 0.8, (h - 0.02) / 2, z + Math.sin(a) * r * 0.8, g, 6); }
-  }
-  // TV på låg ribbpanel som är fäst i golv och takstol, med mörk räfflad bänk under
-  function tvPanel(g, x, z, swivel, ty) {
-    var t = new THREE.Group(), top = H(x) - 0.01;
-    box(0.07, top, 0.07, M.white, 0, top / 2, 0.08, t);
-    for (var y = 0.42; y < 1.1; y += 0.125) box(1.3, 0.07, 0.02, M.white, 0, y, 0.03, t);
-    [-1, 1].forEach(function (k) { box(0.05, 1.16, 0.05, M.white, k * 0.63, 0.58, 0.035, t); });
-    box(1.3, 0.3, 0.36, S2.drum, 0, 0.21, -0.03, t);
-    var tv = new THREE.Group();
-    box(1.23, 0.71, 0.035, M.black, 0, 0, 0, tv);
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.19, 0.67), S2.tvImg);
-    scr.position.set(0, 0, -0.019); scr.rotation.y = Math.PI; tv.add(scr);
-    tv.position.set(0, ty || 0.78, swivel ? -0.24 : -0.045); tv.rotation.y = -(swivel || 0); t.add(tv);
-    if (swivel) box(0.05, 0.05, 0.22, M.black, 0, ty || 0.78, -0.1, t);            // svängarm
-    t.position.set(x, 0, z); g.add(t); return t;
-  }
-
-  // Sittsäck (låg golvfåtölj) och enkla figurer som visar var man sitter
-  function beanbag(g, x, z, material) {
-    var b = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14), material); b.scale.set(0.95, 0.42, 1); b.position.set(x, 0.17, z); g.add(b);
-    var r = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 12), material); r.scale.set(1, 0.75, 0.55); r.position.set(x, 0.36, z - 0.3); g.add(r);
-  }
   var pplMat = mat(0xd8c7b0), pplGroups = [];
   function people(g, seats, seat0) {   // seats: [x, z, sitthöjd]; seat0 = numret på första platsen (för siktberäkningen)
     var pg = new THREE.Group(); g.add(pg); pplGroups.push(pg);
@@ -577,49 +524,13 @@
     return pg;
   }
 
-  // Låg loungefåtölj, ca 80 x 80 x 76 cm, sitthöjd 40 cm
-  function loungeChair(g, x, z, rotY, fabric) {
-    var c = new THREE.Group(), fw = fabric || S2.sand;
-    [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { cyl(0.018, 0.014, 0.1, M.black, k * 0.33, 0.05, j * 0.3, c, 8); }); });
-    box(0.8, 0.22, 0.76, fw, 0, 0.21, 0.02, c);
-    box(0.58, 0.08, 0.6, fw, 0, 0.36, 0.08, c);
-    box(0.8, 0.46, 0.16, fw, 0, 0.53, -0.32, c).rotation.x = -0.18;
-    [-1, 1].forEach(function (k) { box(0.11, 0.24, 0.74, fw, k * 0.345, 0.44, 0.02, c); });
-    box(0.46, 0.28, 0.11, S2.olive, 0, 0.55, -0.2, c).rotation.x = -0.3;
-    c.position.set(x, 0, z); c.rotation.y = rotY; g.add(c); return c;
-  }
-  // Person i en fåtölj: 12 cm bakom fåtöljens mitt, sitthöjd enligt fåtöljtyp
-  function seatOf(x, z, rotY, seatH) { return [x - 0.12 * Math.sin(rotY), z - 0.12 * Math.cos(rotY), seatH]; }
-
   function tagSeat(grp, idx) { grp.traverse(function (o) { if (o.isMesh) o.userData.seat = idx; }); }
-  function findScreen(grp) { var f = null; grp.traverse(function (o) { if (o.isMesh && o.material === S2.tvImg) f = o; }); return f; }
-  function liftTable(g, x, z, w, d, h) {   // höj- och sänkbart bord med valnötsskiva
-    var t = new THREE.Group();
-    box(w, 0.035, d, S2.walnut, 0, h - 0.018, 0, t);
-    box(w * 0.7, 0.03, d * 0.55, M.black, 0, 0.015, 0, t);
-    [-1, 1].forEach(function (k) { box(0.05, h - 0.065, 0.05, M.black, k * w * 0.28, 0.03 + (h - 0.065) / 2, 0, t); });
-    t.position.set(x, 0, z); g.add(t); return t;
-  }
-  function nestTable(g, x, z, r, h) {   // runt satsbord med tre tunna ben
-    cyl(r, r, 0.025, S2.walnut, x, h - 0.0125, z, g, 36);
-    for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.5; cyl(0.01, 0.01, h - 0.025, M.black, x + Math.cos(a) * r * 0.75, (h - 0.025) / 2, z + Math.sin(a) * r * 0.75, g, 6); }
-  }
   function tvBox(parent, w, h) {   // TV med ram; skärmens mitt i gruppens origo, framsidan mot -z
     var t = new THREE.Group();
     box(w + 0.04, h + 0.04, 0.035, M.black, 0, 0, 0, t);
     var s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), S2.tvImg); s.position.z = -0.019; s.rotation.y = Math.PI; t.add(s);
     parent.add(t); return t;
   }
-  var glowMat = (function () {   // varmt bakgrundsljus bakom vägghängd TV
-    var cv = document.createElement('canvas'); cv.width = cv.height = 128; var c2 = cv.getContext('2d');
-    var gr = c2.createRadialGradient(64, 64, 6, 64, 64, 64); gr.addColorStop(0, 'rgba(255,176,90,0.85)'); gr.addColorStop(1, 'rgba(255,176,90,0)');
-    c2.fillStyle = gr; c2.fillRect(0, 0, 128, 128);
-    var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding;
-    return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
-  })();
-  // ===================== IKEA-koncept =====================
-  // Alla möbler är IKEA-artiklar ritade med IKEA:s mått. TV:n och skärmarna är era egna.
-  desk.visible = false;   // det förenklade skrivbordet från första modellen används inte här
   var IK = {
     beige: mat(0xc9bca5), beigeLight: mat(0xdcd1be), blue: mat(0x34485e), greyDark: mat(0x46494f), greyMid: mat(0x5a5e65),
     olive: mat(0x5c6743), white: mat(0xf3f1ec), cream: mat(0xece5d6), oak: mat(0xc39b6a), pine: mat(0xdab27b),
@@ -630,7 +541,6 @@
   };
   function grp(parent) { var g = new THREE.Group(); parent.add(g); return g; }
 
-  // --- soffor och sängar ---
   function jattebo(g, x0, x1, z0, depth, ch, fab, cush) {   // JÄTTEBO: höjd 71, djup 95, sitthöjd 46, armstöd 25 cm
     var a = 0.25, w = x1 - x0, cx = (x0 + x1) / 2, zc = z0 + depth / 2;
     box(w, 0.3, depth, fab, cx, 0.17, zc, g);
@@ -644,29 +554,6 @@
       box(cw - 0.02, 0.14, cl + 0.02, cush, (ch.x0 + ch.x1) / 2, 0.39, cz - 0.01, g);
       box(a, 0.6, cl, fab, ch.x0 - a / 2, 0.3, cz, g);
     }
-  }
-  function friheten(g, x0, x1, z0, fab, cush, backParent) {   // FRIHETEN: 230 x 151, sitthöjd 44, rygg 66, med ryggkuddar 86
-    var d = 0.88, a = 0.12, chW = 0.75, w = x1 - x0, zc = z0 + d / 2;
-    box(w, 0.34, d, fab, (x0 + x1) / 2, 0.2, zc, g);
-    box(w - a, 0.3, 0.16, fab, (x0 + x1 - a) / 2, 0.51, z0 + 0.08, g);
-    box(a, 0.52, d, fab, x1 - a / 2, 0.26, zc, g);
-    box(chW, 0.34, 1.51 - d, fab, x0 + chW / 2, 0.2, z0 + d + (1.51 - d) / 2, g);              // schäslong med förvaring
-    box(w - a - 0.02, 0.07, d - 0.2, cush, (x0 + x1 - a) / 2, 0.405, z0 + 0.18 + (d - 0.2) / 2, g);
-    box(chW - 0.02, 0.07, 1.51 - 0.2, cush, x0 + chW / 2, 0.405, z0 + 0.18 + (1.51 - 0.2) / 2, g);
-    var n = 4, cw = (w - a) / n, bp = backParent || g;
-    for (var i = 0; i < n; i++) box(cw - 0.03, 0.44, 0.17, cush, x0 + cw * (i + 0.5), 0.64, z0 + 0.2, bp).rotation.x = -0.14;
-  }
-  function hemnes(g, cx, z0, col, cushMat, cushParent) {   // HEMNES dagbädd: ca 209 x 89 x 83, 2 madrasser 80 x 200
-    var w = 2.09, d = 0.89;
-    box(w, 0.83, 0.04, col, cx, 0.415, z0 + 0.02, g);
-    [-1, 1].forEach(function (k) { box(0.05, 0.83, d, col, cx + k * (w / 2 - 0.025), 0.415, z0 + d / 2, g); });
-    box(w - 0.1, 0.3, d - 0.06, col, cx, 0.17, z0 + 0.04 + (d - 0.06) / 2, g);
-    [-0.66, 0, 0.66].forEach(function (dx) {
-      box(0.58, 0.2, 0.012, IK.white, cx + dx, 0.17, z0 + d - 0.014, g);
-      cyl(0.012, 0.012, 0.03, M.black, cx + dx, 0.2, z0 + d, g, 8).rotation.x = Math.PI / 2;
-    });
-    box(w - 0.12, 0.14, d - 0.1, IK.cream, cx, 0.39, z0 + 0.07 + (d - 0.1) / 2, g);
-    [-0.66, 0, 0.66].forEach(function (dx) { box(0.6, 0.44, 0.17, cushMat, cx + dx, 0.66, z0 + 0.14, cushParent || g).rotation.x = -0.18; });
   }
   function utakerFrame(g, x, y, z) {   // UTÅKER stapelbar säng, furu: 83 x 205 x 23 (staplad 46)
     var t = grp(g); t.position.set(x, y, z);
@@ -685,8 +572,6 @@
       box(w * 0.62, 0.1, 0.34, IK.white, x, y + 0.06, z - l / 2 + 0.22, g);
     }
   }
-
-  // --- fåtöljer, puff och bord ---
   // DYVLINGE snurrfåtölj (nytillverkning av MILA från 1967): 63 x 75 x 68 cm, sitthöjd 43.
   // Kelinge manchester, ett runt skal som går runt ryggen och ner till låga armstöd, femarmat förkromat stjärnben.
   var chromeM = mat(0xc9ccd0);
@@ -728,8 +613,6 @@
     });
     c.position.set(x, 0, z); return c;
   }
-  var aroMat = mat(0xffffff, { map: stripeTexture('#c9a24a', '#34485e', 9) });
-  function floorCushion(g, x, z) { var c = cyl(0.3, 0.3, 0.17, aroMat, x, 0.085, z, g, 28); c.rotation.z = Math.PI / 2 * 0; return c; }   // AROMATISK golvkudde
   function sandared(g, x, z, r, h, m) { return cyl(r, r * 0.92, h, m, x, h / 2, z, g, 28); }   // SANDARED puff
   function listerby(g, x, z, round) {   // LISTERBY soffbord, ekfaner: Ø 90 eller 140 x 60, höjd 37
     var t = grp(g);
@@ -739,39 +622,10 @@
     [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { box(0.045, 0.34, 0.045, IK.oak, k * lx, 0.17, j * lz, t); }); });
     t.position.set(x, 0, z); return t;
   }
-  function lackTable(g, x, z, m) {   // LACK soffbord: 90 x 55 x 45
-    var t = grp(g);
-    box(0.9, 0.05, 0.55, m, 0, 0.425, 0, t); box(0.82, 0.02, 0.47, m, 0, 0.12, 0, t);
-    [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { box(0.05, 0.4, 0.05, m, k * 0.425, 0.2, j * 0.25, t); }); });
-    t.position.set(x, 0, z); return t;
-  }
-
-  // --- TV-möbler ---
-  function besta(g, x, z, m, front) {   // BESTÅ TV-bänk: 180 x 42 x 39
-    var t = grp(g);
-    box(1.8, 0.36, 0.42, m, 0, 0.21, 0, t);
-    [-0.6, 0, 0.6].forEach(function (dx) { box(0.58, 0.32, 0.01, front || m, dx, 0.21, -0.215, t); });
-    [-0.85, 0.85].forEach(function (dx) { [-0.17, 0.17].forEach(function (dz) { box(0.04, 0.03, 0.04, M.black, dx, 0.015, dz, t); }); });
-    t.position.set(x, 0, z); return t;
-  }
-  function lackTv(g, x, z, m) {   // LACK TV-bänk: 160 x 35 x 36
-    var t = grp(g);
-    box(1.6, 0.05, 0.35, m, 0, 0.335, 0, t); box(1.52, 0.03, 0.33, m, 0, 0.1, 0, t);
-    [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { box(0.05, 0.31, 0.05, m, k * 0.775, 0.155, j * 0.15, t); }); });
-    t.position.set(x, 0, z); return t;
-  }
-  function tv55(g, x, top, z) {   // 55-tums TV på fot (inte från IKEA)
-    var t = grp(g);
-    box(0.45, 0.015, 0.22, M.black, x, top + 0.008, z, t);
-    box(0.06, 0.07, 0.03, M.black, x, top + 0.05, z + 0.02, t);
-    tvBox(t, 1.19, 0.67).position.set(x, top + 0.07 + 0.355, z);
-    return t;
-  }
-
   // YXSTABY TV-stativ på hjul (IKEA × Xbox): hylla 137 x 44 cm, höjd 113 cm, TV upp till 55 tum, låsbara hjul.
   // TV:n monteras på stativets fäste; hylla under TV:n och en bakre hylla. Formen är förenklad och TV-höjden går att justera.
-  function yxstaby(parent, col) {
-    var t = grp(parent), shelfM = col === IK.white ? mat(0xe9e7e2) : mat(0x2a2a2c);
+  function yxstaby(parent, col, shelfM) {
+    var t = grp(parent);
     [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) {
       cyl(0.035, 0.035, 0.03, M.black, k * 0.6, 0.035, j * 0.17, t, 12).rotation.z = Math.PI / 2;
     }); });
@@ -787,40 +641,12 @@
     return t;
   }
 
-  // --- arbetsplatser ---
-  function workbench(g, x0, x1, z0, z1, mid) {   // LAGKAPTEN bordsskiva 200 x 60 + ALEX lådhurts i mitten + ADILS ben
+  function workbench(g, x0, x1, z0, z1, mid, face) {   // LAGKAPTEN bordsskiva 200 x 60 + ALEX lådhurts i mitten + ADILS ben
     var cx = (x0 + x1) / 2;
     box(x1 - x0, 0.034, z1 - z0, IK.white, cx, 0.718, (z0 + z1) / 2, g);
     box(0.58, 0.7, 0.36, IK.white, cx, 0.35, mid, g);
-    for (var i = 0; i < 5; i++) box(0.004, 0.005, 0.33, IK.greyBlue, cx + 0.291, 0.13 + i * 0.13, mid, g);
+    for (var i = 0; i < 5; i++) box(0.004, 0.005, 0.33, IK.greyBlue, cx + 0.291 * (face || 1), 0.13 + i * 0.13, mid, g);
     [x0 + 0.05, x1 - 0.05].forEach(function (lx) { [z0 + 0.05, z1 - 0.05].forEach(function (lz) { cyl(0.02, 0.02, 0.7, IK.white, lx, 0.35, lz, g, 10); }); });
-  }
-  function deskTop(g, x0, x1, z0, z1, top, frame, columns) {   // MITTZON (ramben) eller TROTTEN (pelarben)
-    var cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-    box(x1 - x0, 0.025, z1 - z0, top, cx, 0.737, cz, g);
-    [z0 + 0.1, z1 - 0.1].forEach(function (lz) {
-      box(x1 - x0 - 0.06, 0.03, 0.06, frame, cx, 0.015, lz, g);
-      if (columns) box(0.08, 0.7, 0.08, frame, cx + 0.05, 0.37, lz, g);
-      else [-1, 1].forEach(function (k) { box(0.04, 0.7, 0.04, frame, cx + k * ((x1 - x0) / 2 - 0.06), 0.37, lz, g); });
-    });
-    box(0.05, 0.05, z1 - z0 - 0.2, frame, cx, 0.7, cz, g);
-  }
-  function linnmon(g, x0, x1, z0, z1, m) {   // LINNMON bordsskiva + ADILS ben, höjd 74
-    box(x1 - x0, 0.034, z1 - z0, m, (x0 + x1) / 2, 0.723, (z0 + z1) / 2, g);
-    [x0 + 0.05, x1 - 0.05].forEach(function (lx) { [z0 + 0.05, z1 - 0.05].forEach(function (lz) { cyl(0.02, 0.02, 0.7, m, lx, 0.35, lz, g, 10); }); });
-  }
-  function norden(g, x, z, open) {   // NORDEN klaffbord: 26/89/152 x 80, höjd 74; klaffarna fälls ut längs rummet
-    var t = grp(g);
-    box(0.8, 0.7, 0.26, IK.birch, 0, 0.36, 0, t);
-    [-1, 1].forEach(function (k) { [0.18, 0.36, 0.54].forEach(function (y) { box(0.004, 0.13, 0.2, IK.cream, k * 0.401, y, 0, t); }); });
-    if (open) {
-      box(0.8, 0.03, 1.52, IK.birch, 0, 0.725, 0, t);
-      [-1, 1].forEach(function (k) { [-1, 1].forEach(function (j) { box(0.035, 0.7, 0.035, IK.birch, j * 0.3, 0.355, k * 0.62, t); }); });
-    } else {
-      box(0.8, 0.03, 0.26, IK.birch, 0, 0.725, 0, t);
-      [-1, 1].forEach(function (k) { box(0.78, 0.63, 0.02, IK.birch, 0, 0.41, k * 0.145, t); });
-    }
-    t.position.set(x, 0, z); return t;
   }
   var pegMat = (function () {
     var cv = document.createElement('canvas'); cv.width = cv.height = 128; var g2 = cv.getContext('2d');
@@ -865,288 +691,315 @@
     box(0.44, 0.45, 0.05, m, 0, 0.78, -0.22, c).rotation.x = -0.12;
     c.position.set(x, 0, z); c.rotation.y = rotY; return c;
   }
-  function screens2(g, x, z) {   // era två skärmar och tangentbord, vända mot rummet (+x)
-    [-0.3, 0.3].forEach(function (dz) {
-      var mg = grp(g); box(0.025, 0.33, 0.56, M.black, 0, 0, 0, mg);
-      var im = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 0.3), S2.monImg); im.rotation.y = Math.PI / 2; im.position.x = 0.014; mg.add(im);
-      mg.position.set(x, 1.0, z + dz); mg.rotation.y = dz > 0 ? 0.12 : -0.12;
-    });
-    cyl(0.018, 0.018, 0.27, M.black, x - 0.05, 0.87, z, g, 8);
-    box(0.14, 0.02, 0.42, IK.greyDark, x + 0.27, 0.75, z, g);
-  }
   function craftBits(g, x, z) {   // skärmatta, burkar och papper på ett pysselbord
     box(0.5, 0.004, 0.38, IK.olive, x, 0.742, z, g);
     [[0.3, 0.12, IK.mustard], [0.36, 0.2, IK.rust], [0.3, 0.26, IK.blue]].forEach(function (a) { cyl(0.035, 0.035, 0.12, a[2], x + a[0] - 0.55, 0.8, z + a[1] - 0.05, g, 12); });
     box(0.3, 0.02, 0.21, IK.white, x + 0.05, 0.75, z - 0.12, g).rotation.y = 0.2;
   }
 
-  // --- koncepten ---
-  var KON = {}, cur = 'k1';
-  function kon(key) { var c = { g: grp(lounge), chairs: [] }; KON[key] = c; return c; }
-  function sofaEyes(xs, z, seatH) { return xs.map(function (x) { return new THREE.Vector3(x, seatH + 0.68, z + 0.09); }); }
-  function chairEye(ch, seatH) { return new THREE.Vector3(0, seatH + 0.68, -0.01).applyMatrix4(ch.matrixWorld); }
-  function poufEye(x, z, h, aim) { var e = new THREE.Vector3(x, h + 0.68, z), d = new THREE.Vector3(aim.x - x, 0, aim.z - z).normalize(); return e.addScaledVector(d, 0.09); }
+  // ===================== Det nya förslaget =====================
+  // Zoner från fönstret till dörren: lounge, TV, öppen mitt, kontor och pyssel till höger, sovnisch bakom ribbväggen till vänster.
+  S2.tvImg.toneMapped = S2.monImg.toneMapped = S2.amber.toneMapped = false;
+  var lampGlass = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  IK.poufBeige = mat(0xcdbb9b); IK.tray = mat(0x2d2c2b); IK.trayDS = mat(0x2d2c2b, { side: THREE.DoubleSide });
 
-  // 1 · Ljus och modulär
-  (function () {
-    var c = kon('k1'), g = c.g;
-    c.curtain = IK.curtLinen;
-    rug(g, -0.05, 2.5, 2.0, 3.0, IK.stoense);
-    jattebo(g, -1.6, 1.3, 0.04, 0.95, { x0: -1.35, x1: -0.75, depth: 1.6 }, IK.beige, IK.beigeLight);
-    pillow(g, -0.55, 0.62, 0.42, 0.2, IK.blue); pillow(g, 0.95, 0.62, 0.42, -0.2, IK.mustard); pillow(g, 0.4, 0.6, 0.42, -0.1, IK.cream);
-    var tb = listerby(g, -0.05, 1.95, true); sprig(tb, 0, 0.37, -0.1, 1.0); candle(tb, 0.15, 0.37, 0.12); candle(tb, -0.12, 0.37, 0.18);
-    c.chairs = [dyvlinge(g, 0.75, 3.3, IK.kelGreen)];
-    floorCushion(g, -1.2, 2.3); people(g, [[-1.2, 2.3, 0.16]], 5);
-    c.tv = yxstaby(g, IK.white); c.leftName = 'schäslongen';
-    plant(g, -1.45, 4.5, 0.6);
-    workbench(g, -1.4, -0.8, 5.95, 7.95, 6.95);
-    screens2(g, -1.12, 6.4); officeChair(g, -0.48, 6.4, -Math.PI / 2, IK.greyDark);
-    craftBits(g, -1.05, 7.55); forsa(g, -1.25, 0.735, 7.25); odger(g, -0.5, 7.5, -Math.PI / 2, IK.white);
-    skadis(g, -0.68, 1.1, 7.985, 0.36, 0.56);
-    raskog(g, 1.15, 5.25, IK.white);
-    c.normal = grp(g); c.bedMode = grp(g);
-    utakerFrame(c.normal, 1.03, 0, 6.625); utakerFrame(c.normal, 1.03, 0.23, 6.625);
-    box(0.5, 0.025, 0.85, IK.blue, 1.03, 0.51, 7.0, c.normal);
-    [6.0, 6.6].forEach(function (z) { box(0.14, 0.32, 0.5, IK.beigeLight, 1.36, 0.62, z, c.normal).rotation.z = 0.25; });
-    utakerFrame(c.bedMode, 1.03, 0, 6.625); utakerFrame(c.bedMode, 0.18, 0, 6.625);
-    bedding(c.bedMode, 1.03, 0.27, 6.625, 0.8, 2.0, false, IK.blue); bedding(c.bedMode, 0.18, 0.27, 6.625, 0.8, 2.0, false, IK.mustard);
-    people(g, [[-1.05, 0.62, 0.46], [-0.45, 0.62, 0.46], [0.15, 0.62, 0.46], [0.75, 0.62, 0.46]], 0);
-    people(c.chairs[0], [[0, -0.04, 0.43]], 4); tagSeat(c.chairs[0], 4);
-    c.eyes = function () { return sofaEyes([-1.05, -0.45, 0.15, 0.75], 0.62, 0.46).concat([chairEye(c.chairs[0], 0.43), poufEye(-1.2, 2.3, 0.16, c.aim)]); };
-    c.names = ['Schäslong', 'Soffa 2', 'Soffa 3', 'Soffa 4', 'DYVLINGE', 'Golvkudde'];
-    c.desc = '<b>1 · Ljus och modulär.</b> Låg modulsoffa (JÄTTEBO, 71 cm hög, så hela fönstret syns) med schäslong till vänster, en DYVLINGE snurrfåtölj till höger och en golvkudde till vänster, som i G. ' +
-      'Vid dörren blir kontor och pyssel en lång gemensam arbetsbänk längs vänstra sidan. Längs högra sidan står två stapelbara UTÅKER-sängar: en låg dagbädd på dagen och två gästsängar på natten (Sängläge).';
-    c.items = ['<b>JÄTTEBO</b> modulsoffa, 4-sits med schäslong vänster – höjd 71 cm, djup 95 cm, schäslong 160 cm',
-      '<b>DYVLINGE</b> snurrfåtölj, Kelinge grön – 63 × 75 × 68 cm, sitthöjd 43 cm, femarmat stjärnben', '<b>AROMATISK</b> golvkudde', '<b>LISTERBY</b> soffbord, ekfaner – Ø 90 cm, höjd 37 cm',
-      '<b>YXSTABY</b> TV-stativ på hjul, vit – hylla 137 × 44 cm, höjd 113 cm, för TV upp till 55 tum, låsbara hjul', '<b>LAGKAPTEN</b> bordsskiva 200 × 60 cm + <b>ALEX</b> lådhurts + <b>ADILS</b> ben',
-      '<b>FLINTAN</b> kontorsstol, <b>ODGER</b> stol, <b>FORSÅ</b> arbetslampa, <b>SKÅDIS</b> hålpanel 36 × 56 cm',
-      '<b>RÅSKOG</b> rullvagn – 35 × 45 × 78 cm', '<b>UTÅKER</b> stapelbar säng × 2 med madrasser 80 × 200 – staplad 46 cm hög',
-      '<b>STOENSE</b> matta, låg lugg – 200 × 300 cm', '<b>DYTÅG</b> gardiner för förvaringen, <b>FEJKA</b> krukväxter'];
+  function gladom(g, x, z) {   // GLADOM brickbord: Ø 45 cm, höjd 53 cm
+    var t = grp(g); t.position.set(x, 0, z);
+    cyl(0.225, 0.225, 0.012, IK.tray, 0, 0.52, 0, t, 32);
+    var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.045, 32, 1, true), IK.trayDS); rim.position.y = 0.545; t.add(rim);
+    for (var i = 0; i < 3; i++) { var a = i * 2.094 + 0.4; box(0.014, 0.52, 0.014, IK.tray, Math.cos(a) * 0.17, 0.26, Math.sin(a) * 0.17, t); }
+    return t;
+  }
+  function fado(g, x, y, z) {   // FADO bordslampa med opalglas som lyser på kvällen
+    var t = grp(g); t.position.set(x, y, z);
+    cyl(0.05, 0.065, 0.035, IK.white, 0, 0.0175, 0, t, 18);
+    var glob = new THREE.Mesh(new THREE.SphereGeometry(0.1, 22, 16), lampGlass); glob.position.y = 0.13; t.add(glob);
+    var l = new THREE.PointLight(0xffb468, 0.6, 2.8, 2); l.position.y = 0.13; t.add(l); lampLights.push(l);
+    return t;
+  }
+  var boardMat = (function () {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 128; var g2 = cv.getContext('2d');
+    g2.fillStyle = '#2f566a'; g2.fillRect(0, 0, 128, 128);
+    var cols = ['#c8a24a', '#6f8f4e', '#b5653f', '#8a6a9a', '#d9c9a3', '#5f7f6a'];
+    for (var i = 0; i < 28; i++) {
+      g2.fillStyle = cols[i % 6]; g2.beginPath();
+      g2.ellipse(12 + rnd() * 104, 12 + rnd() * 104, 7 + rnd() * 10, 5 + rnd() * 8, rnd() * 3, 0, 7); g2.fill();
+    }
+    g2.strokeStyle = '#efe7d6'; g2.lineWidth = 4; g2.strokeRect(2, 2, 124, 124);
+    var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return mat(0xffffff, { map: t });
   })();
-
-  // 2 · Mysig gästlounge
-  (function () {
-    var c = kon('k2'), g = c.g, cushM = mat(0x55595f);
-    c.curtain = IK.curtVelvet;
-    rug(g, -0.1, 2.3, 2.0, 2.7, IK.vindum);
-    c.normal = grp(g); c.bedMode = grp(g);
-    friheten(g, -1.6, 0.7, 0.04, IK.greyDark, cushM, c.normal);
-    pillow(c.normal, -0.6, 0.62, 0.42, 0.25, IK.olive); pillow(c.normal, 0.35, 0.62, 0.42, -0.2, IK.rust);
-    box(0.55, 0.02, 0.6, IK.olive, -1.22, 0.45, 1.2, c.normal);
-    var tb = listerby(c.normal, -0.1, 2.0, false); sprig(tb, -0.35, 0.37, 0, 1.0); candle(tb, 0.2, 0.37, 0.05); candle(tb, 0.32, 0.37, -0.08);
-    floorCushion(c.normal, -1.25, 1.95); people(c.normal, [[-1.25, 1.95, 0.16]], 5);
-    people(c.normal, [[-1.22, 0.62, 0.44], [-0.61, 0.62, 0.44], [-0.13, 0.62, 0.44], [0.35, 0.62, 0.44]], 0);
-    var sm = dyvlinge(g, 0.72, 3.32, IK.kelBlack); c.chairs = [sm]; people(sm, [[0, -0.04, 0.43]], 4); tagSeat(sm, 4);
-    c.tv = yxstaby(g, M.black); c.leftName = 'schäslongen';
-    plant(g, -1.45, 4.6, 0.6); plant(g, 1.38, 4.6, 0.7);
-    deskTop(g, -1.6, -0.8, 5.8, 7.2, IK.oak, M.black, false);
-    screens2(g, -1.12, 6.5); officeChair(g, -0.45, 6.5, -Math.PI / 2, IK.greyDark);
-    linnmon(g, 0.5, 1.5, 7.35, 7.95, IK.white); craftBits(g, 1.05, 7.6); forsa(g, 1.3, 0.74, 7.8);
-    skadis(g, 0.7, 1.1, 7.985, 0.36, 0.56); raskog(g, 1.25, 6.75, IK.white); odger(g, 0.95, 6.95, 0, IK.blackBrown);
-    box(1.43, 0.1, 1.34, cushM, -0.135, 0.39, 1.59, c.bedMode);
-    bedding(c.bedMode, -0.135, 0.44, 1.24, 1.43, 2.04, false, IK.sandBeige);
-    c.eyes = function () { return sofaEyes([-1.22, -0.61, -0.13, 0.35], 0.62, 0.44).concat([chairEye(sm, 0.43), poufEye(-1.25, 1.95, 0.16, c.aim)]); };
-    c.names = ['Schäslong', 'Soffa 2', 'Soffa 3', 'Soffa 4', 'DYVLINGE', 'Golvkudde'];
-    c.desc = '<b>2 · Mysig gästlounge.</b> FRIHETEN hörnbäddsoffa med förvaring i schäslongen blir en säng för två, 140 × 204 cm (Sängläge). En DYVLINGE snurrfåtölj till höger och en golvkudde till vänster ger sex platser. ' +
-      'Mörka färger, hög lugg och sammetsgardiner. Kontoret står kvar till vänster och pysselbordet vid gaveln till höger om dörren. Ryggkuddarna är 86 cm höga och skymmer fönstrets nedersta 14 cm.';
-    c.items = ['<b>FRIHETEN</b> hörnbäddsoffa med förvaring, Skiftebo mörkgrå – 230 × 151 cm, sitthöjd 44 cm, ryggkuddar 86 cm, bädd 140 × 204 cm',
-      '<b>DYVLINGE</b> snurrfåtölj, Kelinge svart – 63 × 75 × 68 cm, sitthöjd 43 cm, femarmat stjärnben', '<b>AROMATISK</b> golvkudde', '<b>LISTERBY</b> soffbord, ekfaner – 140 × 60 × 37 cm',
-      '<b>YXSTABY</b> TV-stativ på hjul, svart – hylla 137 × 44 cm, höjd 113 cm, för TV upp till 55 tum, låsbara hjul', '<b>MITTZON</b> skrivbord – 140 × 80 cm (eller ert nuvarande)',
-      '<b>LINNMON</b> bordsskiva 100 × 60 cm + <b>ADILS</b> ben – pysselbord', '<b>SKÅDIS</b> hålpanel 36 × 56 cm, <b>RÅSKOG</b> rullvagn, <b>FORSÅ</b> arbetslampa, <b>ODGER</b> stol',
-      '<b>FLINTAN</b> kontorsstol', '<b>VINDUM</b> matta, hög lugg – 200 × 270 cm', '<b>SANELA</b> sammetsgardiner för förvaringen, <b>FEJKA</b> krukväxter'];
-  })();
-
-  // 3 · Dagbädd och klaffbord
-  (function () {
-    var c = kon('k3'), g = c.g;
-    c.curtain = IK.curtWhite;
-    rug(g, 0, 2.5, 2.0, 3.0, IK.lohals);
-    c.normal = grp(g); c.bedMode = grp(g);
-    hemnes(g, 0, 0.04, IK.white, IK.greyBlue, c.normal);
-    var tb = lackTable(c.normal, 0, 2.05, IK.white); sprig(tb, -0.2, 0.45, 0, 1.0); candle(tb, 0.2, 0.45, 0.05);
-    floorCushion(c.normal, -1.2, 2.0); floorCushion(c.normal, -0.5, 1.38); people(c.normal, [[-1.2, 2.0, 0.16]], 4); people(c.normal, [[-0.5, 1.38, 0.16]], 5);
-    people(c.normal, [[-0.66, 0.55, 0.46], [0, 0.55, 0.46], [0.66, 0.55, 0.46]], 0);
-    var b = dyvlinge(g, 0.72, 3.32, IK.kelBeige); c.chairs = [b];
-    people(b, [[0, -0.04, 0.43]], 3); tagSeat(b, 3);
-    c.tv = yxstaby(g, IK.white); c.leftName = 'golvkuddarna';
-    plant(g, -1.45, 4.6, 0.6); plant(g, 1.4, 4.4, 0.7);
-    deskTop(g, -1.45, -0.75, 5.9, 7.1, IK.white, IK.white, true);
-    screens2(g, -1.1, 6.5); officeChair(g, -0.45, 6.5, -Math.PI / 2, IK.blue);
-    c.craftClosed = grp(g); c.craftOpen = grp(g);
-    norden(c.craftClosed, 1.0, 6.5, false);
-    norden(c.craftOpen, 1.0, 6.5, true); craftBits(c.craftOpen, 1.0, 6.5);
-    odger(c.craftOpen, 0.3, 6.05, Math.PI / 2, IK.blue); odger(c.craftOpen, 0.3, 6.95, Math.PI / 2, IK.blue);
-    raskog(g, 1.2, 7.6, IK.white); skadis(g, 0.7, 1.1, 7.985, 0.36, 0.56);
-    box(1.99, 0.3, 0.8, IK.white, 0, 0.17, 1.33, c.bedMode); box(1.97, 0.14, 0.78, IK.cream, 0, 0.39, 1.33, c.bedMode);
-    bedding(c.bedMode, 0, 0.46, 0.91, 1.64, 2.0, true, IK.sandBeige);
-    c.eyes = function () { return sofaEyes([-0.66, 0, 0.66], 0.55, 0.46).concat([chairEye(b, 0.43), poufEye(-1.2, 2.0, 0.16, c.aim), poufEye(-0.5, 1.38, 0.16, c.aim)]); };
-    c.names = ['Dagbädd vänster', 'Dagbädd mitten', 'Dagbädd höger', 'DYVLINGE', 'Golvkudde 1', 'Golvkudde 2'];
-    c.desc = '<b>3 · Dagbädd och klaffbord.</b> HEMNES dagbädd under fönstret, som i dag, blir dubbelsäng 160 × 200 cm (Sängläge). En DYVLINGE snurrfåtölj står till höger, och två golvkuddar, en till vänster och en framför dagbädden, ger sex platser. ' +
-      'Kontoret får ett höj- och sänkbart TROTTEN, och pysselbordet är ett NORDEN klaffbord som står hopfällt längs högra sidan och fälls ut när ni pysslar (Pysselläge). Dagbäddens rygg är 83 cm och skymmer fönstrets nedersta 11 cm.';
-    c.items = ['<b>HEMNES</b> dagbädd med 3 lådor, vit – ca 89 × 209 × 83 cm, två madrasser 80 × 200, blir dubbelsäng 160 × 200',
-      '<b>DYVLINGE</b> snurrfåtölj, Kelinge beige – 63 × 75 × 68 cm, sitthöjd 43 cm, femarmat stjärnben', '<b>AROMATISK</b> golvkudde × 2', '<b>LACK</b> soffbord – 90 × 55 × 45 cm',
-      '<b>YXSTABY</b> TV-stativ på hjul, vit – hylla 137 × 44 cm, höjd 113 cm, för TV upp till 55 tum, låsbara hjul', '<b>TROTTEN</b> skrivbord sitt/stå – 120 × 70 cm, höjd 72–122 cm',
-      '<b>NORDEN</b> klaffbord – 26/89/152 × 80 cm, höjd 74 cm, + <b>ODGER</b> stol × 2', '<b>SKÅDIS</b> hålpanel 36 × 56 cm, <b>RÅSKOG</b> rullvagn, <b>FLINTAN</b> kontorsstol',
-      '<b>LOHALS</b> matta, jute – 200 × 300 cm', '<b>HANNALENA</b> gardiner för förvaringen, <b>FEJKA</b> krukväxter'];
-  })();
-
-  // --- val av koncept, lägen och siktberäkning ---
-  var ray = new THREE.Raycaster();
-  function shownIn(o, root) { for (; o && o !== root; o = o.parent) if (!o.visible && pplGroups.indexOf(o) < 0) return false; return true; }
-  function inside(o, grp2) { for (; o; o = o.parent) if (o === grp2) return true; return false; }
-  function screenOf(c) { var f = null; c.tv.traverse(function (o) { if (o.isMesh && o.material === S2.tvImg) f = o; }); return f; }
-  function sight() {
-    var c = KON[cur]; scene.updateMatrixWorld(true);
-    var scr = screenOf(c), par = scr.geometry.parameters, occ = [];
-    c.g.traverse(function (o) { if (o.isMesh && !inside(o, c.tv) && shownIn(o, c.g)) occ.push(o); });
-    var centre = new THREE.Vector3().setFromMatrixPosition(scr.matrixWorld);
-    var nrm = new THREE.Vector3(0, 0, 1).transformDirection(scr.matrixWorld); nrm.y = 0; nrm.normalize();
-    var pt = new THREE.Vector3(), dir = new THREE.Vector3(), rows = [], worst = 1;
-    c.eyes().forEach(function (e, si) {
-      var seen = 0, n = 0;
-      for (var i = 0; i < 13; i++) for (var j = 0; j < 7; j++) {
-        pt.set((i / 12 - 0.5) * par.width, (j / 6 - 0.5) * par.height, 0).applyMatrix4(scr.matrixWorld);
-        dir.subVectors(pt, e); var d = dir.length(); dir.divideScalar(d);
-        ray.set(e, dir); ray.far = d - 0.03;
-        var hit = ray.intersectObjects(occ, false).some(function (h) { return h.object.userData.seat !== si; });
-        n++; if (!hit) seen++;
-      }
-      var v = seen / n; worst = Math.min(worst, v);
-      var h = new THREE.Vector3(e.x - centre.x, 0, e.z - centre.z).normalize();
-      var a = Math.round(THREE.MathUtils.radToDeg(Math.acos(Math.min(1, h.dot(nrm)))));
-      rows.push('<div class="s' + (v < 0.95 ? ' low' : '') + '">' + c.names[si] + ' <b>' + Math.round(v * 100) + ' %</b> <span>' +
-        e.distanceTo(centre).toFixed(1).replace('.', ',') + ' m · ' + a + '°</span></div>');
+  function boardGame(g, y) {   // brädspel med pjäser och kortlekar
+    var t = grp(g); t.position.y = y;
+    box(0.52, 0.012, 0.42, boardMat, 0, 0.006, 0, t);
+    var pc = [IK.rust, IK.mustard, IK.blue, IK.white, IK.olive];
+    for (var i = 0; i < 16; i++) cyl(0.012, 0.014, 0.028, pc[i % 5], (rnd() - 0.5) * 0.44, 0.026, (rnd() - 0.5) * 0.34, t, 8);
+    box(0.09, 0.025, 0.06, IK.cream, 0.38, 0.0125, 0.1, t); box(0.09, 0.025, 0.06, IK.cream, -0.38, 0.0125, -0.08, t);
+    return t;
+  }
+  function monitors(g, x, z) {   // era två skärmar och tangentbordet, vända mot rummet (-x)
+    [-0.3, 0.3].forEach(function (dz) {
+      var mg = grp(g); box(0.025, 0.33, 0.56, M.black, 0, 0, 0, mg);
+      var im = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 0.3), S2.monImg); im.rotation.y = -Math.PI / 2; im.position.x = -0.014; mg.add(im);
+      mg.position.set(x, 1.0, z + dz); mg.rotation.y = dz > 0 ? -0.12 : 0.12;
     });
-    document.getElementById('sight').innerHTML = '<div class="t">' + (worst > 0.995 ? 'Alla sex ser hela TV:n' : worst >= 0.95 ? 'Alla sex ser nästan hela TV:n' : 'Alla ser inte hela TV:n') +
-      ' (beräknat med alla sex på plats: synlig del, avstånd, vinkel):</div>' + rows.join('');
-    return rows.length;
+    cyl(0.018, 0.018, 0.27, M.black, x + 0.05, 0.87, z, g, 8);
+    box(0.14, 0.02, 0.42, IK.greyDark, x - 0.27, 0.75, z, g);
   }
-  function applyModes() {
-    var c = KON[cur], bed = document.getElementById('tBed').checked, craft = document.getElementById('tCraft').checked;
-    c.normal.visible = !bed; c.bedMode.visible = bed;
-    if (c.craftOpen) { c.craftOpen.visible = craft; c.craftClosed.visible = !craft; }
-    document.getElementById('sight').hidden = bed;   // siktberäkningen gäller vardagsläget
-    if (!bed) sight();
+
+  // ---------- Stilar: tre färgsättningar av samma planlösning ----------
+  var texCache = {}, kelCache = {};
+  function noiseTex(hex, amp, size, rx, ry) {
+    var key = [hex, amp, size, rx, ry].join(); if (texCache[key]) return texCache[key];
+    var cv = document.createElement('canvas'); cv.width = cv.height = size;
+    var g2 = cv.getContext('2d'), img = g2.createImageData(size, size), c = new THREE.Color(hex);
+    for (var i = 0; i < size * size; i++) {
+      var v = 1 + (rnd() - 0.5) * amp;
+      img.data[i * 4] = Math.min(255, c.r * 255 * v); img.data[i * 4 + 1] = Math.min(255, c.g * 255 * v);
+      img.data[i * 4 + 2] = Math.min(255, c.b * 255 * v); img.data[i * 4 + 3] = 255;
+    }
+    g2.putImageData(img, 0, 0);
+    var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return (texCache[key] = t);
   }
-  function setKon(k, fromHash) {
-    if (!KON[k]) k = 'k1'; cur = k;
-    Object.keys(KON).forEach(function (n) { KON[n].g.visible = n === k; });
-    [].forEach.call(document.querySelectorAll('#props button'), function (b) { b.setAttribute('aria-pressed', b.dataset.prop === k ? 'true' : 'false'); });
-    var c = KON[k];
-    curtains.traverse(function (m) { if (m.isMesh) m.material = c.curtain; });
-    document.getElementById('lCraft').hidden = !c.craftOpen;
-    placeTv(c, c.tvp || loadTv(k)); syncTvUI();
-    document.getElementById('desc').innerHTML = c.desc;
-    document.getElementById('items').innerHTML = c.items.map(function (s) { return '<li>' + s + '</li>'; }).join('');
-    applyModes();
-    if (!fromHash) { try { location.hash = 'koncept-' + k.slice(1); } catch (e) {} }
+  function juteTex(hex, rx, ry) {
+    var key = 'jute' + hex; if (texCache[key]) return texCache[key];
+    var S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S; var g2 = cv.getContext('2d');
+    g2.fillStyle = hex; g2.fillRect(0, 0, S, S);
+    for (var y = 0; y < S; y += 4) for (var x = 0; x < S; x += 4) {
+      g2.fillStyle = ((x + y) / 4) % 2 === 0 ? 'rgba(255,240,210,0.18)' : 'rgba(60,40,20,0.18)'; g2.fillRect(x, y, 4, 4);
+    }
+    var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return (texCache[key] = t);
   }
-  // --- TV-stativets placering: reglage, dra i 3D-vyn, takfallet sätter gränsen ---
-  var TVDEF = { k1: { x: -0.32, z: 5.1, r: 0, h: 1.0 }, k2: { x: -0.32, z: 5.12, r: 0, h: 1.0 }, k3: { x: -0.32, z: 5.08, r: 0, h: 1.0 } };
+  var THEMES = {
+    ljus: { sofa: ['#c6baa5', '#d3c8b4'], sofaName: 'Samsala grå-beige', chair: ['#cbbb9d', '#b6a585'], chairName: 'Kelinge beige',
+      rug: ['low', '#e3dccd', 3.0], rugName: ['STOENSE matta, låg lugg', 'benvit · 200 × 300 cm'], curtain: '#e5dbc9', curtainName: 'HILJA gardiner, beige',
+      pillows: ['#34485e', '#c9a24a', '#ece5d6'], throw_: '#c9a24a', stand: 'vit', bed: ['#e9e2d4', '#c9a24a'], cushion: '#ece5d6' },
+    skog: { sofa: ['#767a80', '#83878d'], sofaName: 'Tonerud grå', chair: ['#5e6a49', '#4b563a'], chairName: 'Kelinge grön',
+      rug: ['shag', '#cfc5b1', 2.7], rugName: ['VINDUM matta, hög lugg', 'beige · 200 × 270 cm'], curtain: '#3e4a36', curtainName: 'SANELA gardiner, mörkgrön',
+      pillows: ['#a65a3c', '#d7c8ab', '#5c6743'], throw_: '#a65a3c', stand: 'svart', bed: ['#d7c8ab', '#5c6743'], cushion: '#d7c8ab' },
+    mork: { sofa: ['#767a80', '#83878d'], sofaName: 'Tonerud grå', chair: ['#2e2e30', '#1e1e20'], chairName: 'Kelinge svart',
+      rug: ['jute', '#b79b6d', 3.0], rugName: ['LOHALS matta, jute', '200 × 300 cm'], curtain: '#efebe3', curtainName: 'HILJA gardiner, vit',
+      pillows: ['#b26a4c', '#cdbfa8', '#2e2e30'], throw_: '#b26a4c', stand: 'svart', bed: ['#cfc8bc', '#b26a4c'], cushion: '#cdbfa8' }
+  };
+  var theme = 'ljus';
+  function setCol(m, hex) { if (m.map) { m.map = null; m.needsUpdate = true; } m.color.set(hex).convertSRGBToLinear(); }
+  function setMap(m, tex) { if (m.map !== tex) { m.map = tex; m.needsUpdate = true; } m.color.setRGB(1, 1, 1); }
+
+  // ---------- Planlösningen ----------
+  var D = {}, tvAim = new THREE.Vector3(-0.32, 0.95, 3.7);
+  var POUF_H = 0.33, CHAIR = { x: 0.92, z: 2.43 }, POUF = { x: 1.1, z: 1.4 }, POUF_GAME = { x: -0.35, z: 2.55 }, TABLE = { x: -0.35, z: 1.95 };
+  (function (g) {
+    // Lounge vid fönstret
+    D.rug = box(2.0, 0.012, 1, R.rug, -0.15, 0.006, 1.95, g);
+    D.sofa = grp(g);
+    jattebo(D.sofa, -1.6, 1.3, 0.04, 0.95, { x0: -1.35, x1: -0.75, depth: 1.6 }, R.sofa, R.sofaCush);
+    pillow(D.sofa, -0.55, 0.62, 0.42, 0.2, R.pA); pillow(D.sofa, 0.98, 0.62, 0.42, -0.25, R.pB); pillow(D.sofa, 0.6, 0.6, 0.44, -0.1, R.pC);
+    box(0.56, 0.02, 0.7, R.throw_, -1.05, 0.475, 1.2, D.sofa); box(0.56, 0.32, 0.02, R.throw_, -1.05, 0.33, 1.56, D.sofa);
+    people(D.sofa, [[-1.05, 0.62, 0.46], [-0.45, 0.62, 0.46], [0.15, 0.62, 0.46], [0.75, 0.62, 0.46]], 0);
+    D.table = listerby(g, TABLE.x, TABLE.z, false);
+    D.tableDeco = grp(D.table);
+    sprig(D.tableDeco, -0.42, 0.37, -0.05, 1.0); candle(D.tableDeco, 0.3, 0.37, 0.1); candle(D.tableDeco, 0.42, 0.37, -0.06);
+    box(0.24, 0.035, 0.17, IK.blue, 0.0, 0.3875, 0.06, D.tableDeco); box(0.22, 0.03, 0.15, IK.cream, 0.01, 0.42, 0.055, D.tableDeco);
+    var cl = new THREE.PointLight(0xffa850, 0.35, 2.0, 2); cl.position.set(0.36, 0.55, 0); D.tableDeco.add(cl); lampLights.push(cl);
+    D.game = boardGame(D.table, 0.37); D.game.visible = false;
+    D.chair = dyvlinge(g, CHAIR.x, CHAIR.z, R.chair); people(D.chair, [[0, -0.04, 0.43]], 4); tagSeat(D.chair, 4);
+    D.pouf = grp(g); D.pouf.position.set(POUF.x, 0, POUF.z);
+    D.poufSeat = sandared(D.pouf, 0, 0, 0.225, 0.33, IK.poufBeige); D.poufPerson = people(D.pouf, [[0, 0, 0.33]], 5); tagSeat(D.pouf, 5);
+    gladom(g, 1.4, 1.9); fado(g, 1.4, 0.535, 1.9);
+    plant(g, 1.5, 0.45, 0.6);
+    // TV-stativet (placeras av placeTv)
+    D.tv = yxstaby(g, R.stand, R.standShelf);
+    // Mitten: fri yta, en växt och en rullvagn
+    plant(g, -0.95, 5.2, 1.1);
+    raskog(g, 1.35, 5.35, IK.white);
+    // Kontor och pyssel på en lång bänk längs högra sidan
+    workbench(g, 0.55, 1.15, 5.7, 7.7, 6.75, -1);
+    monitors(g, 0.98, 6.15);
+    officeChair(g, 0.3, 6.15, Math.PI / 2, IK.greyDark);
+    craftBits(g, 0.86, 7.25); forsa(g, 1.0, 0.735, 7.5); odger(g, 0.33, 7.2, Math.PI / 2, IK.white);
+    skadis(g, 0.73, 1.06, 7.985, 0.36, 0.56);
+    // Sovnisch bakom ribbväggen: två UTÅKER, staplade som dagbädd
+    D.bedA = utakerFrame(g, -1.215, 0, 6.7); D.bedB = utakerFrame(g, -1.215, 0.23, 6.7);
+    D.dayDeco = grp(g);
+    [6.05, 6.7, 7.35].forEach(function (z, i) { box(0.14, 0.38, 0.5, [R.pA, R.cushion, R.pB][i], -1.5, 0.68, z, D.dayDeco).rotation.z = 0.3; });
+    box(0.7, 0.02, 0.85, R.throw_, -1.12, 0.515, 7.15, D.dayDeco);
+    D.bedding = grp(g); D.bedding.visible = false;
+    bedding(D.bedding, -1.215, 0.27, 6.7, 0.8, 2.0, false, R.bedCover); bedding(D.bedding, -0.38, 0.27, 6.7, 0.8, 2.0, false, R.bedCover2);
+    D.nook = grp(g); D.nook.position.set(-0.55, 0, 5.95); gladom(D.nook, 0, 0); fado(D.nook, 0, 0.535, 0);
+  })(design);
+  var screenMesh = null; D.tv.traverse(function (o) { if (o.isMesh && o.material === S2.tvImg) screenMesh = o; });
+
+  // ---------- Lägen: spelkväll och gästsäng ----------
+  var gameMode = false, bedMode = false;
+  function press(id, on) { $(id).setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  function faceChair() {
+    var ax = gameMode ? TABLE.x : tvAim.x, az = gameMode ? TABLE.z : tvAim.z, c = D.chair.position;
+    D.chair.rotation.y = Math.atan2(ax - c.x, az - c.z);
+  }
+  function setGame(on) {
+    gameMode = on; if (on && bedMode) setBed(false);
+    D.game.visible = on; D.tableDeco.visible = !on;
+    var p = on ? POUF_GAME : POUF; D.pouf.position.set(p.x, 0, p.z);
+    faceChair(); press('tGame', on); afterMode();
+  }
+  function setBed(on) {
+    bedMode = on; if (on && gameMode) setGame(false);
+    D.bedB.position.set(on ? -0.38 : -1.215, on ? 0 : 0.23, 6.7);
+    D.dayDeco.visible = !on; D.bedding.visible = on;
+    D.nook.position.set(on ? -0.2 : -0.55, 0, on ? 5.38 : 5.95);
+    press('tBed', on); afterMode();
+  }
+
+  // ---------- TV-stativet: placering, gränser och sikt ----------
+  var TVDEF = { x: -0.32, z: 3.71, r: -0.25, h: 0.95 }, tvp = null;
   function copyP(p) { return { x: p.x, z: p.z, r: p.r, h: p.h }; }
-  function tvFits(p) {   // stativets ram (113 cm) och TV:ns övre hörn måste rymmas under takfallet och innanför knäväggarna
+  function rects() {   // golvytor som stativet inte får gå in i: [x0, x1, z0, z1]
+    var r = [[-1.6, 1.3, 0.04, 0.99], [-1.6, -0.75, 0.99, 1.64], [TABLE.x - 0.7, TABLE.x + 0.7, TABLE.z - 0.3, TABLE.z + 0.3],
+      [1.175, 1.625, 1.675, 2.125], [1.35, 1.65, 0.3, 0.6], [0.55, 1.15, 5.7, 7.7], [0.05, 0.55, 5.85, 6.45], [0.1, 0.56, 6.95, 7.45],
+      [1.12, 1.58, 5.13, 5.57], [-1.1, -0.8, 5.05, 5.35], [-1.65, -0.5, 5.58, 5.66], [-1.63, -0.8, 5.675, 7.725]];
+    var c = D.chair.position, p = D.pouf.position, n = D.nook.position;
+    r.push([c.x - 0.36, c.x + 0.36, c.z - 0.36, c.z + 0.36], [p.x - 0.225, p.x + 0.225, p.z - 0.225, p.z + 0.225], [n.x - 0.23, n.x + 0.23, n.z - 0.23, n.z + 0.23]);
+    if (bedMode) r.push([-0.795, 0.035, 5.675, 7.725]);
+    return r;
+  }
+  function tvFits(p) {   // ramen (113 cm) och TV:ns överkant under takfallet, innanför knäväggarna och fritt från möblerna
     var cr = Math.cos(p.r), sr = Math.sin(p.r), ok = true;
     function wx(lx, lz) { return p.x + lx * cr + lz * sr; }
     function wz(lx, lz) { return p.z - lx * sr + lz * cr; }
     [[-0.685, -0.22], [0.685, -0.22], [-0.685, 0.22], [0.685, 0.22]].forEach(function (a) {
       var x = wx(a[0], a[1]), z = wz(a[0], a[1]);
-      if (Math.abs(x) > HI - 0.02 || z < 1.65 || z > L - 0.3 || H(x) < 1.14) ok = false;   // inte in i soffan eller gaveln
+      if (Math.abs(x) > HI - 0.02 || z < 0.3 || z > L - 0.3 || H(x) < 1.14) ok = false;
     });
     [-0.615, 0.615].forEach(function (lx) { if (H(wx(lx, -0.02)) < p.h + 0.365) ok = false; });
-    return ok;
+    if (!ok) return false;
+    var ex = 0.685 * Math.abs(cr) + 0.22 * Math.abs(sr) - 0.02, ez = 0.685 * Math.abs(sr) + 0.22 * Math.abs(cr) - 0.02;
+    return !rects().some(function (q) { return p.x - ex < q[1] && p.x + ex > q[0] && p.z - ez < q[3] && p.z + ez > q[2]; });
   }
-  function placeTv(c, p) {
-    c.tvp = copyP(p);
-    c.tv.position.set(p.x, 0, p.z); c.tv.rotation.y = p.r; c.tv.tvg.position.set(0, p.h, 0);
-    scene.updateMatrixWorld(true);
-    c.aim = new THREE.Vector3().setFromMatrixPosition(screenOf(c).matrixWorld);
-    c.chairs.forEach(function (ch) { ch.rotation.y = Math.atan2(c.aim.x - ch.position.x, c.aim.z - ch.position.z); });
+  function placeTv(p) {
+    tvp = copyP(p);
+    D.tv.position.set(p.x, 0, p.z); D.tv.rotation.y = p.r; D.tv.tvg.position.set(0, p.h, 0);
+    D.tv.updateMatrixWorld(true); tvAim.setFromMatrixPosition(screenMesh.matrixWorld);
+    faceChair(); dirty();
   }
-  function moveTv(c, want) {   // flytta så långt som möjligt mot önskat läge utan att något går in i takfallet
-    if (tvFits(want)) { placeTv(c, want); return; }
-    var from = c.tvp, best = null, lo = 0, hi = 1;
+  function moveTv(want) {   // så långt som möjligt mot önskat läge utan att krocka
+    if (tvFits(want)) { placeTv(want); return; }
+    var from = tvp, best = null, lo = 0, hi = 1;
     for (var i = 0; i < 16; i++) {
       var m = (lo + hi) / 2, p = { x: from.x + (want.x - from.x) * m, z: from.z + (want.z - from.z) * m, r: from.r + (want.r - from.r) * m, h: from.h + (want.h - from.h) * m };
       if (tvFits(p)) { best = p; lo = m; } else hi = m;
     }
-    if (want.h !== from.h || want.r !== from.r) {   // ny höjd eller vridning: skjut stativet in mot mitten tills det ryms
-      for (var k = 1; k <= 60; k++) { var q = copyP(want); q.x = want.x * (1 - k / 60); if (tvFits(q)) { placeTv(c, q); return; } }
+    if (want.h !== from.h || want.r !== from.r) {   // ny höjd eller vridning: skjut in mot mitten tills det ryms
+      for (var k = 1; k <= 60; k++) { var q = copyP(want); q.x = want.x * (1 - k / 60); if (tvFits(q)) { placeTv(q); return; } }
     }
-    if (best) placeTv(c, best);
+    if (best) placeTv(best);
   }
-  function tvText(c) {
-    var p = c.tvp, cm = Math.round(Math.abs(p.x) * 100), deg = Math.round(-p.r * 180 / Math.PI);
-    var side = cm === 0 ? 'mitt i rummet' : cm + ' cm från mitten mot ' + (p.x < 0 ? c.leftName : 'fåtöljen');
-    var rot = deg === 0 ? 'rakt mot fönstret' : 'vriden ' + Math.abs(deg) + '° mot ' + (deg > 0 ? 'fåtöljen' : c.leftName);
-    return '<b>YXSTABY:</b> ' + side + ' · ' + p.z.toFixed(2).replace('.', ',') + ' m från fönstret · ' + rot + ' · TV:ns mitt ' + Math.round(p.h * 100) +
-      ' cm över golvet. Dra stativet i 3D-vyn (enklast i planvyn) eller använd reglagen; takfallet sätter gränsen.';
+  function syncTv() {
+    var p = tvp, deg = Math.round(-p.r * 180 / Math.PI), cm = Math.round(Math.abs(p.x) * 100), dist = (p.z - 0.71).toFixed(1).replace('.', ',');
+    $('tvZ').value = p.z; $('tvX').value = p.x; $('tvR').value = deg; $('tvH').value = Math.round(p.h * 100);
+    $('oZ').textContent = dist + ' m'; $('oX').textContent = cm + ' cm'; $('oR').textContent = Math.abs(deg) + '°'; $('oH').textContent = Math.round(p.h * 100) + ' cm';
+    $('tvSum').textContent = (cm === 0 ? 'Mitt i rummet' : cm + ' cm mot ' + (p.x < 0 ? 'schäslongen' : 'fåtöljen')) + ' · ' +
+      (deg === 0 ? 'rakt mot soffan' : 'vriden ' + Math.abs(deg) + '° mot ' + (deg > 0 ? 'fåtöljen' : 'schäslongen'));
+    $('tvDist').textContent = dist + ' m';
   }
-  function syncTvUI() {
-    var c = KON[cur], p = c.tvp;
-    document.getElementById('tvX').value = p.x; document.getElementById('tvZ').value = p.z;
-    document.getElementById('tvR').value = Math.round(-p.r * 180 / Math.PI); document.getElementById('tvH').value = Math.round(p.h * 100);
-    document.getElementById('tvval').innerHTML = tvText(c);
+  function saveTv() { try { localStorage.setItem('vind2-tv', JSON.stringify(tvp)); } catch (e) {} }
+  function loadTv() {
+    try { var p = JSON.parse(localStorage.getItem('vind2-tv') || 'null'); if (p && [p.x, p.z, p.r, p.h].every(isFinite) && tvFits(p)) return p; } catch (e) {}
+    return copyP(TVDEF);
   }
-  function saveTv() { try { localStorage.setItem('vind-ikea-tv-' + cur, JSON.stringify(KON[cur].tvp)); } catch (e) {} }
-  function loadTv(k) {
-    try { var p = JSON.parse(localStorage.getItem('vind-ikea-tv-' + k) || 'null'); if (p && isFinite(p.x) && isFinite(p.z) && isFinite(p.r) && isFinite(p.h) && tvFits(p)) return p; } catch (e) {}
-    return copyP(TVDEF[k]);
+
+  // ---------- Sikt: hur stor del av skärmen var och en av de sex ser ----------
+  var ray = new THREE.Raycaster(), lastSight = null, sightT = 0;
+  var SEATNAMES = ['Schäslongen', 'Soffan, plats 2', 'Soffan, plats 3', 'Soffan, plats 4', 'DYVLINGE', 'Puffen'];
+  function shownIn(o, root) { for (; o && o !== root; o = o.parent) if (!o.visible && pplGroups.indexOf(o) < 0) return false; return true; }
+  function inside(o, grp2) { for (; o; o = o.parent) if (o === grp2) return true; return false; }
+  function eyes() {
+    var e = [-1.05, -0.45, 0.15, 0.75].map(function (x) { return new THREE.Vector3(x, 1.14, 0.71); });
+    D.chair.updateMatrixWorld(true);
+    e.push(new THREE.Vector3(0, 1.11, -0.01).applyMatrix4(D.chair.matrixWorld));
+    var pp = D.pouf.position, v = new THREE.Vector3(pp.x, POUF_H + 0.68, pp.z), d = new THREE.Vector3(tvAim.x - pp.x, 0, tvAim.z - pp.z).normalize();
+    e.push(v.addScaledVector(d, 0.09));
+    return e;
   }
-  var sightT = 0;
-  function sightSoon() { if (sightT) return; sightT = setTimeout(function () { sightT = 0; if (!document.getElementById('tBed').checked) sight(); }, 150); }
-  [['tvX', 'x', 1], ['tvZ', 'z', 1], ['tvR', 'r', -Math.PI / 180], ['tvH', 'h', 0.01]].forEach(function (a) {
-    var el = document.getElementById(a[0]);
-    el.addEventListener('input', function () { var c = KON[cur], p = copyP(c.tvp); p[a[1]] = parseFloat(el.value) * a[2]; moveTv(c, p); syncTvUI(); sightSoon(); });
-    el.addEventListener('change', function () { syncTvUI(); saveTv(); if (!document.getElementById('tBed').checked) sight(); });
-  });
-  document.getElementById('tvReset').addEventListener('click', function () {
-    var c = KON[cur]; placeTv(c, copyP(TVDEF[cur])); try { localStorage.removeItem('vind-ikea-tv-' + cur); } catch (e) {}
-    syncTvUI(); if (!document.getElementById('tBed').checked) sight();
-  });
-  // dra stativet med mus eller finger
-  var pick = new THREE.Raycaster(), drag = null, ndc = new THREE.Vector2(), dragPlane = new THREE.Plane(), hitP = new THREE.Vector3();
-  function pointerRay(e) {
-    var rc = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); pick.setFromCamera(ndc, camera);
+  function sight() {
+    scene.updateMatrixWorld(true);
+    var par = screenMesh.geometry.parameters, occ = [];
+    design.traverse(function (o) { if (o.isMesh && !inside(o, D.tv) && shownIn(o, design)) occ.push(o); });
+    var nrm = new THREE.Vector3(0, 0, 1).transformDirection(screenMesh.matrixWorld); nrm.y = 0; nrm.normalize();
+    var pt = new THREE.Vector3(), dir = new THREE.Vector3(), res = [];
+    eyes().forEach(function (e, si) {
+      var seen = 0, n = 0;
+      for (var i = 0; i < 13; i++) for (var j = 0; j < 7; j++) {
+        pt.set((i / 12 - 0.5) * par.width, (j / 6 - 0.5) * par.height, 0).applyMatrix4(screenMesh.matrixWorld);
+        dir.subVectors(pt, e); var dd = dir.length(); dir.divideScalar(dd);
+        ray.set(e, dir); ray.far = dd - 0.03;
+        var hit = ray.intersectObjects(occ, false).some(function (h) { return h.object.userData.seat !== si; });
+        n++; if (!hit) seen++;
+      }
+      var h = new THREE.Vector3(e.x - tvAim.x, 0, e.z - tvAim.z).normalize();
+      res.push({ v: seen / n, d: e.distanceTo(tvAim), a: Math.round(THREE.MathUtils.radToDeg(Math.acos(Math.min(1, h.dot(nrm))))) });
+    });
+    lastSight = res; renderSight(); return res;
   }
-  function overTv(e) { var c = KON[cur]; if (!c || !lounge.visible) return null; pointerRay(e); var h = pick.intersectObject(c.tv, true); return h.length ? h[0] : null; }
-  function tvDragStart(e) {
-    if (e.button === 2 || e.shiftKey) return false;
-    var h = overTv(e); if (!h) return false;
-    var c = KON[cur]; dragPlane.set(new THREE.Vector3(0, 1, 0), -h.point.y);
-    drag = { id: e.pointerId, dx: c.tvp.x - h.point.x, dz: c.tvp.z - h.point.z }; anim = null;
-    canvas.style.cursor = 'grabbing'; return true;
+  function sightSoon() { if (sightT) return; sightT = setTimeout(function () { sightT = 0; sight(); }, 160); }
+  function renderSight() {
+    $('seats').innerHTML = lastSight.map(function (s, i) {
+      return '<div class="seat' + (s.v < 0.95 ? ' low' : '') + '"><span>' + SEATNAMES[i] + '</span><b>' + Math.round(s.v * 100) +
+        ' %</b><span>' + s.d.toFixed(1).replace('.', ',') + ' m · ' + s.a + '°</span></div>';
+    }).join('');
+    updateBadge();
   }
-  function tvDragMove(e) {
-    if (!drag || e.pointerId !== drag.id) return false;
-    pointerRay(e);
-    if (pick.ray.intersectPlane(dragPlane, hitP)) { var c = KON[cur], p = copyP(c.tvp); p.x = hitP.x + drag.dx; p.z = hitP.z + drag.dz; moveTv(c, p); syncTvUI(); sightSoon(); }
-    return true;
+  function updateBadge() {
+    var b = $('badge'); b.hidden = gameMode || bedMode || !lastSight;
+    if (b.hidden) return;
+    var full = lastSight.filter(function (s) { return s.v > 0.995; }).length;
+    var worst = Math.min.apply(null, lastSight.map(function (s) { return s.v; }));
+    $('badgeTxt').textContent = full === 6 ? 'Alla 6 ser hela TV:n' : worst >= 0.95 ? 'Alla 6 ser nästan hela TV:n' : full + ' av 6 ser hela TV:n';
+    b.classList.toggle('warn', worst < 0.95);
+    b.setAttribute('aria-label', $('badgeTxt').textContent + '. Visa detaljer.');
   }
-  function tvDragEnd(e) {
-    if (!drag || e.pointerId !== drag.id) return false;
-    drag = null; canvas.style.cursor = ''; syncTvUI(); saveTv(); if (!document.getElementById('tBed').checked) sight(); return true;
+  function afterMode() { updateBadge(); if (!gameMode && !bedMode) sight(); dirty(); }
+
+  // ---------- Stil och inköpslista ----------
+  function setTheme(k, quiet) {
+    theme = THEMES[k] ? k : 'ljus'; var t = THEMES[theme];
+    setMap(R.sofa, noiseTex(t.sofa[0], 0.07, 64, 3, 3)); setMap(R.sofaCush, noiseTex(t.sofa[1], 0.07, 64, 2, 2));
+    if (!kelCache[theme]) kelCache[theme] = stripeTexture(t.chair[0], t.chair[1], 7);
+    setMap(R.chair, kelCache[theme]);
+    if (t.rug[0] === 'jute') setMap(R.rug, juteTex(t.rug[1], 12, 18));
+    else setMap(R.rug, noiseTex(t.rug[1], t.rug[0] === 'shag' ? 0.34 : 0.1, 128, 4, 6));
+    D.rug.scale.z = t.rug[2];
+    setCol(R.curtain, t.curtain); setCol(R.pA, t.pillows[0]); setCol(R.pB, t.pillows[1]); setCol(R.pC, t.pillows[2]); setCol(R.throw_, t.throw_);
+    setCol(R.stand, t.stand === 'vit' ? '#f1efea' : '#232325'); setCol(R.standShelf, t.stand === 'vit' ? '#e6e3dd' : '#2c2c2e');
+    setCol(R.bedCover, t.bed[0]); setCol(R.bedCover2, t.bed[1]); setCol(R.cushion, t.cushion);
+    [].forEach.call(document.querySelectorAll('#styles .sw'), function (b) { b.setAttribute('aria-pressed', b.dataset.theme === theme ? 'true' : 'false'); });
+    renderList();
+    if (!quiet) { try { localStorage.setItem('vind2-theme', theme); } catch (e) {} }
   }
-  function tvHover(e) { if (e.pointerType === 'mouse') canvas.style.cursor = overTv(e) ? 'grab' : ''; }
-  function konFromHash() { var m = /^#koncept-([123])$/.exec(location.hash || ''); return m ? 'k' + m[1] : null; }
-  document.getElementById('props').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setKon(b.dataset.prop); });
-  window.addEventListener('hashchange', function () { var k = konFromHash(); if (k) setKon(k, true); });
-  document.getElementById('tBed').addEventListener('change', applyModes);
-  document.getElementById('tCraft').addEventListener('change', applyModes);
-  document.getElementById('fold').addEventListener('click', function (e) {
-    var f = document.body.classList.toggle('folded');
-    e.target.setAttribute('aria-expanded', f ? 'false' : 'true'); e.target.textContent = f ? 'Visa menyer' : 'Dölj menyer';
-  });
-  setKon(konFromHash() || 'k1', true);
-  window.__KON = KON; window.__setKon = setKon; window.__sight = sight;
-  window.__project = function (x, y, z) { var v = new THREE.Vector3(x, y, z).project(camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
-  window.__tv = function (q) { var c = KON[cur], p = copyP(c.tvp); for (var k in q) p[k] = q[k]; moveTv(c, p); syncTvUI(); sight(); return copyP(c.tvp); };
+  function renderList() {
+    var t = THEMES[theme];
+    var groups = [
+      ['Lounge', [['JÄTTEBO 4-sits modulsoffa med schäslong', t.sofaName + ' · höjd 71 cm'], ['DYVLINGE snurrfåtölj', t.chairName + ' · 63 × 75 × 68 cm'],
+        ['SANDARED puff', 'beige · Ø 45 cm'], ['LISTERBY soffbord', 'ekfaner · 140 × 60 cm'], ['GLADOM brickbord', '× 2 · Ø 45 cm'],
+        ['FADO bordslampa', '× 2'], t.rugName]],
+      ['TV', [['YXSTABY TV-stativ på hjul', t.stand + ' · 137 × 44 × 113 cm']]],
+      ['Kontor och pyssel', [['LAGKAPTEN bordsskiva', 'vit · 200 × 60 cm'], ['ALEX lådhurts + ADILS ben', 'vit'],
+        ['FLINTAN kontorsstol', ''], ['ODGER stol', 'vit'], ['FORSÅ arbetslampa', ''], ['SKÅDIS hålpanel', '36 × 56 cm'], ['RÅSKOG rullvagn', 'vit · 35 × 45 × 78 cm']]],
+      ['Sovnisch', [['UTÅKER stapelbar säng', '× 2 · furu · 83 × 205 cm'], ['VANNAREID eller ÅGOTNES madrass', '× 2 · 80 × 200 cm']]],
+      ['Förvaring och växter', [[t.curtainName, 'till alla fack'], ['FEJKA krukväxter', '× 3']]]
+    ];
+    $('items').innerHTML = groups.map(function (gr) {
+      return '<h3>' + gr[0] + '</h3><ul>' + gr[1].map(function (it) { return '<li><b>' + it[0] + '</b><span>' + it[1] + '</span></li>'; }).join('') + '</ul>';
+    }).join('') + '<p>Era egna: TV:n (55 tum) och skärmarna. Ribbväggen står kvar. Sortimentet ändras, så kontrollera artikel och mått på ikea.se före köp.</p>';
+  }
 
   // ---------- Måttsättning ----------
   var css = getComputedStyle(document.documentElement);
   var accent = new THREE.Color(css.getPropertyValue('--accent').trim());
   var accentLin = accent.clone().convertSRGBToLinear();
-  var lineMat = new THREE.LineBasicMaterial({ color: accentLin });
+  var lineMat = new THREE.LineBasicMaterial({ color: accentLin, toneMapped: false });
   function label(text, pos) {
     var cv = document.createElement('canvas'); cv.width = 256; cv.height = 96;
     var g = cv.getContext('2d');
@@ -1155,7 +1008,7 @@
     g.fillStyle = '#fff'; g.font = '600 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(text, 128, 50);
     var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding;
-    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, toneMapped: false }));
     s.scale.set(0.8, 0.3, 1); s.position.copy(pos); s.renderOrder = 10; dims.add(s);
   }
   function dim(a, b, text, tick, at) {
@@ -1170,8 +1023,9 @@
   dim([HW + 0.35, 0.02, 0], [HW + 0.35, 0.02, L], '800 cm', [0.1, 0, 0]);
   dim([0, 0, -0.15], [0, RIDGE, -0.15], '220 cm', [0.1, 0, 0], 0.88);
 
-  // ---------- Kamera: egen enkel orbit-styrning ----------
-  var target = new THREE.Vector3(), sph = { r: 10, theta: 0, phi: 1 };
+
+  // ---------- Kamera: snurra, panorera, zooma ----------
+  var target = new THREE.Vector3(), sph = { r: 10, theta: 0, phi: 1 }, anim = null;
   function applyCam() {
     sph.phi = Math.min(Math.PI - 0.02, Math.max(0.02, sph.phi));
     sph.r = Math.min(30, Math.max(0.3, sph.r));
@@ -1188,42 +1042,56 @@
   }
   var VIEWS = {
     overview: [[7.5, 6.2, -3.5], [0, 0.5, 4.2]],
-    window: [[0.35, 1.45, 7.6], [0, 0.95, 2.5]],
-    sofa: [[0, 1.08, 0.72], [-0.4, 0.75, 4.0]],
-    desk: [[2.6, 3.4, 10.4], [-0.1, 0.45, 6.6]],
-    plan: [[0, 16.8, 3.01], [0, 0, 3.0]],
-    section: [[0, 1.3, -7.5], [0, 1.0, 4]]
+    door: [[0.3, 1.6, 7.72], [-0.15, 0.78, 1.3]],
+    sofa: [[0, 1.1, 0.75], [-0.35, 0.95, 3.3]],
+    top: [[0, 16.8, 3.01], [0, 0, 3.0]]
   };
-  var anim = null;
   function goView(name, instant) {
     var v = VIEWS[name], p1 = new THREE.Vector3().fromArray(v[0]), t1 = new THREE.Vector3().fromArray(v[1]);
-    if (name === 'sofa' && KON[cur]) t1.copy(KON[cur].aim);
-    // stående skärm: backa kameran så att hela rummet ryms i översikten
-    if (name === 'overview' && window.innerWidth < window.innerHeight) p1.sub(t1).multiplyScalar(1.5).add(t1);
-    [].forEach.call(document.querySelectorAll('#views button'), function (b) {
-      b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false');
-    });
+    if (name === 'sofa') t1.copy(tvAim);
+    if (name === 'overview' && window.innerWidth < window.innerHeight) p1.sub(t1).multiplyScalar(1.22).add(t1);
+    [].forEach.call(document.querySelectorAll('#views button'), function (b) { b.setAttribute('aria-pressed', b.dataset.view === name ? 'true' : 'false'); });
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (instant || reduce) { anim = null; setFrom(p1, t1); return; }
     anim = { p0: camera.position.clone(), t0: target.clone(), p1: p1, t1: t1, start: performance.now() };
   }
-  document.getElementById('views').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (b) goView(b.dataset.view);
-  });
-  function clearPressed() {
-    [].forEach.call(document.querySelectorAll('#views button'), function (b) { b.setAttribute('aria-pressed', 'false'); });
-  }
-
+  function clearPressed() { [].forEach.call(document.querySelectorAll('#views button'), function (b) { b.setAttribute('aria-pressed', 'false'); }); }
   function pan(dx, dy) {
     var k = sph.r * 0.0016;
-    var rightV = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
-    var upV = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    var rightV = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), upV = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
     target.addScaledVector(rightV, -dx * k).addScaledVector(upV, dy * k);
   }
+
+  // ---------- Dra TV-stativet med mus eller finger ----------
+  var pick = new THREE.Raycaster(), drag = null, ndc = new THREE.Vector2(), dragPlane = new THREE.Plane(), hitP = new THREE.Vector3();
+  function pointerRay(e) {
+    var rc = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); pick.setFromCamera(ndc, camera);
+  }
+  function overTv(e) { if (!design.visible) return null; pointerRay(e); var h = pick.intersectObject(D.tv, true); return h.length ? h[0] : null; }
+  function tvDragStart(e) {
+    if (e.button === 2 || e.shiftKey) return false;
+    var h = overTv(e); if (!h) return false;
+    dragPlane.set(new THREE.Vector3(0, 1, 0), -h.point.y);
+    drag = { id: e.pointerId, dx: tvp.x - h.point.x, dz: tvp.z - h.point.z }; anim = null; canvas.style.cursor = 'grabbing';
+    return true;
+  }
+  function tvDragMove(e) {
+    if (!drag || e.pointerId !== drag.id) return false;
+    pointerRay(e);
+    if (pick.ray.intersectPlane(dragPlane, hitP)) { var p = copyP(tvp); p.x = hitP.x + drag.dx; p.z = hitP.z + drag.dz; moveTv(p); syncTv(); sightSoon(); }
+    return true;
+  }
+  function tvDragEnd(e) {
+    if (!drag || e.pointerId !== drag.id) return false;
+    drag = null; canvas.style.cursor = ''; syncTv(); saveTv(); sight(); return true;
+  }
+  function tvHover(e) { if (e.pointerType === 'mouse') canvas.style.cursor = overTv(e) ? 'grab' : ''; }
+
   var ptrs = {}, lastPinch = 0, lastMid = null;
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   canvas.addEventListener('pointerdown', function (e) {
-    canvas.setPointerCapture(e.pointerId);
+    canvas.setPointerCapture(e.pointerId); hideHint();
     if (tvDragStart(e)) return;
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey };
     lastPinch = 0; lastMid = null; anim = null;
@@ -1247,46 +1115,105 @@
   function up(e) { if (tvDragEnd(e)) return; delete ptrs[e.pointerId]; lastPinch = 0; lastMid = null; }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', function (e) {
-    e.preventDefault(); anim = null; sph.r *= Math.exp(e.deltaY * 0.0012); clearPressed(); applyCam();
+    e.preventDefault(); anim = null; hideHint(); sph.r *= Math.exp(e.deltaY * 0.0012); clearPressed(); applyCam();
   }, { passive: false });
 
-  document.getElementById('tFurn').addEventListener('change', function (e) { lounge.visible = e.target.checked; });
-  document.getElementById('tCurt').addEventListener('change', function (e) { curtains.visible = e.target.checked; });
+  // ---------- Knappar och paneler ----------
+  function showPanel(on) { $('tvpanel').hidden = !on; press('tTv', on); if (on) { syncTv(); showDrawer(false); } }
+  function showDrawer(on, tab) {
+    $('drawer').hidden = !on; $('infoBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { showPanel(false); if (tab) selectTab(tab); }
+  }
+  function selectTab(name) {
+    [].forEach.call(document.querySelectorAll('#drawer .tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
+    [].forEach.call(document.querySelectorAll('#drawer .pane'), function (p) { p.hidden = p.dataset.pane !== name; });
+  }
+  $('views').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) goView(b.dataset.view); });
+  $('tEve').addEventListener('click', function () { setEvening(!evening); });
+  $('tGame').addEventListener('click', function () { setGame(!gameMode); });
+  $('tBed').addEventListener('click', function () { setBed(!bedMode); });
+  $('tTv').addEventListener('click', function () { showPanel($('tvpanel').hidden); });
+  $('tvClose').addEventListener('click', function () { showPanel(false); });
+  [['tvZ', 'z', 1], ['tvX', 'x', 1], ['tvR', 'r', -Math.PI / 180], ['tvH', 'h', 0.01]].forEach(function (a) {
+    var el = $(a[0]);
+    el.addEventListener('input', function () { var p = copyP(tvp); p[a[1]] = parseFloat(el.value) * a[2]; moveTv(p); syncTv(); sightSoon(); });
+    el.addEventListener('change', function () { syncTv(); saveTv(); sight(); });
+  });
+  $('tvReset').addEventListener('click', function () {
+    placeTv(copyP(TVDEF)); try { localStorage.removeItem('vind2-tv'); } catch (e) {} syncTv(); sight();
+  });
+  $('styles').addEventListener('click', function (e) { var b = e.target.closest('.sw'); if (b) setTheme(b.dataset.theme); });
+  $('infoBtn').addEventListener('click', function () { showDrawer($('drawer').hidden); });
+  $('drawerClose').addEventListener('click', function () { showDrawer(false); });
+  $('badge').addEventListener('click', function () { showDrawer(true, 'sight'); });
+  document.querySelector('#drawer .tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) selectTab(b.dataset.tab); });
+  var showDims = true;
+  $('oPpl').addEventListener('change', function (e) { pplGroups.forEach(function (pg) { pg.visible = e.target.checked; }); dirty(); });
+  $('oDims').addEventListener('change', function (e) { showDims = e.target.checked; });
+  $('oCurt').addEventListener('change', function (e) { curtains.visible = e.target.checked; dirty(); });
+  $('oFurn').addEventListener('change', function (e) { design.visible = e.target.checked; dirty(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { showDrawer(false); showPanel(false); } });
+  var hintGone = false;
+  function hideHint() { if (hintGone) return; hintGone = true; $('hint').classList.add('gone'); setTimeout(function () { $('hint').hidden = true; }, 700); }
+  setTimeout(hideHint, 8000);
 
+  // ---------- Storlek, ljusläge och ritslinga ----------
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = w < h ? 68 : 50; camera.updateProjectionMatrix();
   }
-  window.addEventListener('resize', resize); resize();
+  window.addEventListener('resize', resize);
+  var evening = true;
   function setEvening(on) {
-    eveLights.visible = eveFx.visible = on; dayLights.visible = !on;
-    eveOnly.forEach(function (m) { m.visible = on; });
+    evening = on; eveLights.visible = eveFx.visible = on; dayLights.visible = !on;
+    eveOnly.forEach(function (m) { m.visible = on; }); lampLights.forEach(function (l) { l.visible = on; });
+    lampGlass.color.set(on ? 0xffd39a : 0xf3f0ea);
     M.pane.color.set(on ? 0x56688c : 0xf4f6ee).convertSRGBToLinear();
-    document.body.style.background = on ? '#15110d' : '';
+    document.body.classList.toggle('day', !on); press('tEve', on); dirty();
   }
-  document.getElementById('tPpl').addEventListener('change', function (e) {
-    pplGroups.forEach(function (pg) { pg.visible = e.target.checked; });
-  });
-  document.getElementById('tEve').addEventListener('change', function (e) { setEvening(e.target.checked); });
-  setEvening(true);
-  goView('overview', true);
-
+  function markShadows() {
+    design.traverse(function (o) { if (o.isMesh && !o.material.isMeshBasicMaterial) { o.castShadow = true; o.receiveShadow = true; } });
+    screen.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    shell.traverse(function (o) { if (o.isMesh && !o.material.isMeshBasicMaterial) o.receiveShadow = true; });
+    curtains.traverse(function (o) { if (o.isMesh) o.receiveShadow = true; });
+  }
   function frame(now) {
     if (anim) {
       var t = Math.min(1, (now - anim.start) / 700), e = t * t * (3 - 2 * t);
       setFrom(anim.p0.clone().lerp(anim.p1, e), anim.t0.clone().lerp(anim.t1, e));
       if (t >= 1) anim = null;
     }
-    var c = camera.position;   // måtten visas bara när kameran är utanför rummet
-    var inside = c.z > 0 && c.z < L && Math.abs(c.x) < HW && c.y > 0 && c.y < H(c.x);
-    dims.visible = document.getElementById('tDims').checked && !inside;
+    var c = camera.position, inRoom = c.z > 0 && c.z < L && Math.abs(c.x) < HW && c.y > 0 && c.y < H(c.x);
+    dims.visible = showDims && !inRoom;
+    if (shadowsDirty && (!drag || now - lastShadowT > 120)) { renderer.shadowMap.needsUpdate = true; shadowsDirty = false; lastShadowT = now; }
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
+
+  // ---------- Start ----------
+  markShadows();
+  pplGroups.forEach(function (pg) { pg.visible = false; });
+  var savedTheme = null; try { savedTheme = localStorage.getItem('vind2-theme'); } catch (e) {}
+  setTheme(savedTheme || 'ljus', true);
+  placeTv(loadTv()); syncTv();
+  setEvening(true);
+  resize(); goView('overview', true);
+  sight();
   requestAnimationFrame(frame);
-  window.__goView = goView;
-  window.__setFrom = function (p, t) { anim = null; setFrom(new THREE.Vector3().fromArray(p), new THREE.Vector3().fromArray(t)); };
+  window.__vind = {
+    goView: goView, sight: sight, setTheme: setTheme, setGame: setGame, setBed: setBed, D: D,
+    setFrom: function (p, t) { anim = null; setFrom(new THREE.Vector3().fromArray(p), new THREE.Vector3().fromArray(t)); },
+    trial: function (c) {   // provplacering för att hitta bra lägen (används av tester)
+      CHAIR.x = c.cx; CHAIR.z = c.cz; POUF.x = c.px; POUF.z = c.pz; POUF_H = c.ph;
+      D.chair.position.set(c.cx, 0, c.cz); D.pouf.position.set(c.px, 0, c.pz);
+      D.poufSeat.scale.y = c.ph / 0.33; D.poufSeat.position.y = c.ph / 2; D.poufPerson.position.y = c.ph - 0.33;
+      var p = { x: c.tx, z: c.tz, r: c.tr, h: c.th }; if (!tvFits(p)) return null;
+      placeTv(p); return sight().map(function (s) { return [s.v, s.d, s.a]; });
+    },
+    tv: function (q) { var p = copyP(tvp); for (var k in q) p[k] = q[k]; moveTv(p); syncTv(); sight(); return copyP(tvp); },
+    project: function (x, y, z) { var v = new THREE.Vector3(x, y, z).project(camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }
+  };
 })();
 </script>
 </body>
